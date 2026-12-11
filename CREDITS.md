@@ -20,5 +20,4 @@ All placeholder images (`cover.jpg`, `render-*.jpg`, `process-*.jpg`) were rende
 ## Code and fonts
 
 - three.js r170, MIT licence: `vendor/three/LICENSE`
-- Cormorant Garamond, SIL Open Font Licence 1.1: `fonts/LICENSE-Cormorant-Garamond.txt`
 - Inter, SIL Open Font Licence 1.1: `fonts/LICENSE-Inter.txt`

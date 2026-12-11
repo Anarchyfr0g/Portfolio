@@ -12,6 +12,13 @@
 export const site = {
   name: "Joshua Freeman",
   title: "3D Artist · Hard-surface, environments and game art",
+
+  // The big line and the small pill above it on the home page.
+  headline: "Hard-surface and environment art for games",
+  badge: "Open to studio roles and freelance",
+  // The row of words under the hero. Add or remove as you like.
+  focus: ["Hard-surface", "Environments", "Level design", "Game art", "Roblox", "Blender"],
+
   intro: "I model hard-surface assets in Blender, build environments and levels, and make game art for Roblox projects.",
 
   // Your ArtStation profile. Shown in the header and footer.

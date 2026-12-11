@@ -4,13 +4,14 @@ import { site, projects } from './projects.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const roman = (n) => [[10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']].reduce((s, [v, r]) => { while (n >= v) { s += r; n -= v; } return s; }, '');
 const path = (p, f) => (!f ? '' : /^(https?:)?\/|^\//.test(f) ? f : p.folder + f); // full web addresses are used as they are
 const img = (x) => (typeof x === 'string' ? { file: x, caption: '' } : x);
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const work = projects.filter((p) => p.section !== 'game');
 const games = projects.filter((p) => p.section === 'game');
-const plateNo = (p) => roman(projects.indexOf(p) + 1);
+const num = (p) => String(projects.indexOf(p) + 1).padStart(2, '0');
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
 
 let viewers = [];
 let loadViewerModule = null;
@@ -36,8 +37,8 @@ const ICON = {
 
 function card(p) {
   return `<a class="card reveal" href="#${esc(p.id)}">
-    <div class="frame"><img src="${esc(path(p, p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1200" height="1500"></div>
-    <div class="meta"><div><h3>${esc(p.title)}</h3><div class="cat">${esc(p.category)} · ${esc(p.year)}</div></div><span class="plate">Plate ${plateNo(p)}</span></div>
+    <div class="frame"><img src="${esc(path(p, p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1200" height="1500" data-px-img></div>
+    <div class="meta"><div><h3>${esc(p.title)}</h3><div class="cat">${esc(p.category)} · ${esc(p.year)}</div></div><span class="num">${num(p)}</span></div>
   </a>`;
 }
 
@@ -50,38 +51,41 @@ function home() {
   const hero = byId[site.heroProject] || work[0];
   const featured = work.filter((p) => p.featured);
   const rest = work.filter((p) => !p.featured);
-  const [first, ...last] = site.name.split(' ');
+  const focus = site.focus || [];
   return `
   <section class="hero">
-    <div class="hero-grid">
-      <div class="hero-text">
-        <span class="plate reveal">Portfolio of</span>
-        <h1 class="reveal"><span>${esc(first)}</span><span>${esc(last.join(' '))}</span></h1>
-        <p class="title reveal">${esc(site.title)}</p>
-        <p class="lede reveal">${esc(site.intro)}</p>
-        <div class="hero-actions reveal">
-          <a class="btn solid" href="#work">View work</a>
-          <a class="btn" href="${esc(site.artstation)}" target="_blank" rel="noopener">ArtStation <span aria-hidden="true">↗</span></a>
+    <div class="hero-panel">
+      <div class="hero-glow g1" data-px="0.32" data-mouse="-30" aria-hidden="true"></div>
+      <div class="hero-glow g2" data-px="0.22" data-mouse="18" aria-hidden="true"></div>
+      <div class="hero-grid">
+        <div class="hero-text" data-px="0.14">
+          ${site.badge ? `<span class="badge reveal"><i></i>${esc(site.badge)}</span>` : ''}
+          <h1 class="reveal">${esc(site.headline || site.title)}</h1>
+          <p class="lede reveal">${esc(site.intro)}</p>
+          <div class="hero-actions reveal">
+            <a class="btn solid" href="#work">View work ${ARROW}</a>
+            <a class="tlink" href="${esc(site.artstation)}" target="_blank" rel="noopener">ArtStation ${CHEV}</a>
+          </div>
+        </div>
+        <div class="hero-stage" data-px="0.05" data-mouse="22">
+          <div class="viewer" data-model="${esc(site.heroModel)}" data-hero>
+            ${hero ? `<img class="poster" src="${esc(path(hero, hero.cover))}" alt="" fetchpriority="high">` : ''}
+          </div>
+          ${hero ? `<a class="hero-cap" href="#${esc(hero.id)}"><img src="${esc(path(hero, hero.cover))}" alt="" width="34" height="34"><span><strong>${esc(hero.title)}</strong> · view in 3D</span></a>` : ''}
         </div>
       </div>
-      <div class="hero-stage">
-        <div class="viewer" data-model="${esc(site.heroModel)}" data-hero>
-          ${hero ? `<img class="poster" src="${esc(path(hero, hero.cover))}" alt="" fetchpriority="high">` : ''}
-        </div>
-        ${hero ? `<div class="hero-cap"><a href="#${esc(hero.id)}"><span class="plate">Plate ${plateNo(hero)}</span><strong>${esc(hero.title)}</strong><small>View project · inspect wireframe</small></a></div>` : ''}
-      </div>
+      ${focus.length ? `<div class="strip"><p class="reveal">What I make</p><ul class="reveal">${focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
     </div>
-    <span class="scroll-cue" aria-hidden="true"></span>
   </section>
 
   <section class="band" id="selected">
     <div class="wrap">
       <div class="band-head">
-        <h2 class="reveal">Selected work</h2>
+        <div><span class="label reveal">Portfolio</span><h2 class="reveal">Selected work</h2></div>
         <p class="muted reveal">Every piece opens in a 3D viewer you can turn, zoom and switch to wireframe to check the topology.</p>
       </div>
       <div class="grid">${featured.map(card).join('')}</div>
-      ${rest.length ? `<div class="list">${rest.map((p) => `<a href="#${esc(p.id)}"><span class="plate">${plateNo(p)}</span><span class="t">${esc(p.title)}</span><span class="c">${esc(p.category)} · ${esc(p.year)}</span></a>`).join('')}</div>` : ''}
+      ${rest.length ? `<div class="list">${rest.map((p) => `<a href="#${esc(p.id)}"><span class="num">${num(p)}</span><span class="t">${esc(p.title)}</span><span class="c">${esc(p.category)} · ${esc(p.year)}</span></a>`).join('')}</div>` : ''}
     </div>
   </section>
 
@@ -89,8 +93,8 @@ function home() {
   <section class="band">
     <div class="wrap">
       <div class="band-head">
-        <h2 class="reveal">Game work</h2>
-        <p class="muted reveal">Art and worlds made for Roblox projects. <a class="ext" href="#games" style="color:var(--brass-hi)">All game work<span aria-hidden="true">→</span></a></p>
+        <div><span class="label reveal">Roblox</span><h2 class="reveal">Game work</h2></div>
+        <p class="muted reveal">Art and worlds made for Roblox projects. <a class="tlink" href="#games" style="min-height:0;padding:0">All game work ${CHEV}</a></p>
       </div>
       <div class="grid">${games.filter((p) => p.featured).slice(0, 3).map(card).join('')}</div>
     </div>
@@ -100,17 +104,17 @@ function home() {
 function gamesPage() {
   return `
   <section class="proj-head wrap">
-    <span class="plate reveal">Roblox projects</span>
-    <h1 class="reveal" style="font-size:clamp(52px,8vw,112px);line-height:.95;margin-top:14px">Game work</h1>
+    <span class="label reveal">Roblox projects</span>
+    <h1 class="reveal" style="font-size:clamp(44px,7vw,96px);line-height:1;margin-top:16px">Game work</h1>
     <p class="lede reveal" style="margin-top:22px">Models, maps and world pieces made for Roblox games, built to stay light enough for the engine and readable at play distance.</p>
   </section>
   <section class="wrap" style="padding-top:clamp(40px,6vw,80px)">
     <div class="games">
       ${games.map((p) => `
       <article class="game reveal">
-        <a class="game-img" href="#${esc(p.id)}"><img src="${esc(path(p, (p.renders && img(p.renders[0]).file) || p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1920" height="1080"></a>
+        <a class="game-img" href="#${esc(p.id)}"><img src="${esc(path(p, (p.renders && img(p.renders[0]).file) || p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1920" height="1080" data-px-img></a>
         <div>
-          <span class="plate">Plate ${plateNo(p)} · ${esc(p.category)}</span>
+          <span class="label">${num(p)} · ${esc(p.category)}</span>
           <h3>${esc(p.title)}</h3>
           <p>${esc(p.description)}</p>
           <ul class="chips" style="margin-bottom:24px">${(p.tools || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -123,13 +127,12 @@ function gamesPage() {
 
 function aboutPage() {
   const a = site.about;
-  const [first, ...last] = site.name.split(' ');
   return `
   <section class="wrap about">
     <div>
-      <span class="plate reveal">About</span>
-      <h1 class="reveal" style="margin-top:14px">${esc(first)}<span>${esc(last.join(' '))}</span></h1>
-      <p class="avail reveal">${esc(a.available)}</p>
+      <span class="label reveal">About</span>
+      <h1 class="reveal">${esc(site.name)}</h1>
+      <p class="avail reveal"><span class="badge"><i></i>${esc(a.available)}</span></p>
     </div>
     <div>
       <div class="bio reveal">${a.bio.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
@@ -152,7 +155,7 @@ function projectPage(p) {
   <article>
     <header class="proj-head wrap">
       <a class="back" href="${p.section === 'game' ? '#games' : '#work'}"><span aria-hidden="true">←</span> ${p.section === 'game' ? 'All game work' : 'All work'}</a>
-      <div class="plate">Plate ${plateNo(p)} · ${esc(p.category)} · ${esc(p.year)}</div>
+      <div class="label">${num(p)} · ${esc(p.category)} · ${esc(p.year)}</div>
       <h1>${esc(p.title)}</h1>
     </header>
 
@@ -194,7 +197,7 @@ function projectPage(p) {
       <div class="gal-head"><h2 class="reveal">Process and breakdown</h2></div>
       <div class="process">${proc.map((r, i) => `<figure class="reveal"><button class="shot" type="button" data-full="${esc(path(p, r.file))}" data-cap="${esc(r.caption)}"><img src="${esc(path(p, r.file))}" alt="${esc(r.caption || `${p.title} process ${i + 1}`)}" loading="lazy" decoding="async" width="1600" height="1200"></button>${r.caption ? `<figcaption>${esc(r.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
 
-      ${next && next !== p ? `<nav class="next" aria-label="Next project"><a href="#${esc(next.id)}"><span><small>Next · Plate ${plateNo(next)}</small><strong>${esc(next.title)}</strong></span><span class="arrow" aria-hidden="true">→</span></a></nav>` : ''}
+      ${next && next !== p ? `<nav class="next" aria-label="Next project"><a href="#${esc(next.id)}"><span><small>Next project</small><strong>${esc(next.title)}</strong></span><span class="arrow">${ARROW}</span></a></nav>` : ''}
     </div>
   </article>`;
 }
@@ -328,6 +331,67 @@ const revealer = new IntersectionObserver((entries) => {
   entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); revealer.unobserve(e.target); } });
 }, { rootMargin: '0px 0px -8% 0px' });
 
+/* ---------- parallax ----------
+   data-px="0.1"    moves the element at a different speed while you scroll
+   data-mouse="20"  nudges it toward the mouse (computers only)
+   data-px-img      slides an image inside its rounded frame as it scrolls past
+   Everything is off for people who ask their device for reduced motion. */
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = matchMedia('(pointer: fine)').matches;
+let pxItems = [], pxFrame = 0;
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+const pxSeen = new Set();
+const pxWatch = new IntersectionObserver((entries) => {
+  entries.forEach((e) => (e.isIntersecting ? pxSeen.add(e.target) : pxSeen.delete(e.target)));
+  pxQueue();
+}, { rootMargin: '120px 0px' });
+function pxQueue() { if (!pxFrame && !calm) pxFrame = requestAnimationFrame(pxTick); }
+function pxTick() {
+  pxFrame = 0;
+  const vh = window.innerHeight;
+  mouse.x += (mouse.tx - mouse.x) * 0.08;
+  mouse.y += (mouse.ty - mouse.y) * 0.08;
+  for (const it of pxItems) {
+    if (!pxSeen.has(it.el)) continue;
+    const r = it.box.getBoundingClientRect();
+    // -1 when the element's centre is a screen below the middle, +1 a screen above
+    const t = Math.max(-1.5, Math.min(1.5, (vh / 2 - (r.top + r.height / 2)) / vh));
+    const ti = Math.max(-1, Math.min(1, t));
+    if (it.img) {
+      it.el.style.setProperty('--px-y', `${(ti * r.height * 0.065).toFixed(1)}px`);
+    } else {
+      const y = t * vh * it.speed + mouse.y * it.mouse; // bigger speed = lags behind more, so it feels further away
+      const x = mouse.x * it.mouse;
+      it.el.style.setProperty('--px-y', `${y.toFixed(1)}px`);
+      it.el.style.setProperty('--px-x', `${x.toFixed(1)}px`);
+    }
+  }
+  if (Math.abs(mouse.tx - mouse.x) > 0.001 || Math.abs(mouse.ty - mouse.y) > 0.001) pxQueue();
+}
+function setupParallax() {
+  pxWatch.disconnect();
+  pxSeen.clear();
+  if (calm) { pxItems = []; return; }
+  pxItems = [...app.querySelectorAll('[data-px], [data-mouse], [data-px-img]')].map((el) => ({
+    el,
+    img: el.hasAttribute('data-px-img'),
+    box: el.hasAttribute('data-px-img') ? el.parentElement : (el.closest('.hero-panel') || el),
+    speed: parseFloat(el.dataset.px) || 0,
+    mouse: finePointer ? (parseFloat(el.dataset.mouse) || 0) : 0,
+  }));
+  pxItems.forEach((it) => pxWatch.observe(it.el));
+  pxQueue();
+}
+window.addEventListener('scroll', pxQueue, { passive: true });
+window.addEventListener('resize', pxQueue, { passive: true });
+if (finePointer && !calm) {
+  window.addEventListener('pointermove', (e) => {
+    mouse.tx = (e.clientX / window.innerWidth) * 2 - 1;
+    mouse.ty = (e.clientY / window.innerHeight) * 2 - 1;
+    pxQueue();
+  }, { passive: true });
+}
+
 /* ---------- router ---------- */
 function route() {
   viewers.forEach((v) => v.dispose());
@@ -349,6 +413,7 @@ function route() {
   });
 
   app.querySelectorAll('.reveal').forEach((el) => revealer.observe(el));
+  setupParallax();
   app.querySelectorAll('.viewer[data-hero]').forEach((el) => mountViewer(el, { hero: true }));
   const stage = app.querySelector('#stage');
   if (stage) { mountViewer(stage.querySelector('.viewer'), { stage, project: p }); wireFullscreen(stage); }

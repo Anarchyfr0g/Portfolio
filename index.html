@@ -4,13 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Joshua Freeman · 3D Artist</title>
-<meta name="claude:search" content="A dark, art-book style portfolio website for a 3D artist, with interactive 3D model viewers, project pages with render and breakdown galleries, a Roblox game work section and an about page. Near-black pages with aged brass accents and large serif type. Also called a 3D art portfolio or showreel site.">
+<meta name="claude:search" content="A dark, art-book style portfolio website for a 3D artist, with interactive 3D model viewers, project pages with render and breakdown galleries, a Roblox game work section and an about page. Near-black rounded panels, soft grey light, white pill buttons, clean sans-serif type and gentle parallax. Also called a 3D art portfolio or showreel site.">
 <meta name="description" content="Joshua Freeman, 3D artist: hard-surface modeling in Blender, environment and level design, and game art for Roblox projects.">
-<meta name="theme-color" content="#0b0a09">
+<meta name="theme-color" content="#050505">
 <meta property="og:title" content="Joshua Freeman · 3D Artist">
 <meta property="og:description" content="Hard-surface modeling, environments and game art.">
 <meta property="og:image" content="projects/sentinel-helm/cover.jpg">
-<link rel="preload" href="fonts/cormorant-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
@@ -24,13 +23,18 @@
 <a class="skip" href="#app">Skip to content</a>
 
 <header class="top">
-  <a class="mark" href="#" aria-label="Home"><span class="mark-full" data-site="name">Joshua Freeman</span><span class="mark-short" aria-hidden="true">J·F</span></a>
-  <nav aria-label="Main">
-    <a href="#work" data-nav="work">Work</a>
-    <a href="#games" data-nav="games">Game work</a>
-    <a href="#about" data-nav="about">About</a>
-    <a class="ext" data-site="artstation" href="https://www.artstation.com/" target="_blank" rel="noopener">ArtStation<span aria-hidden="true">↗</span></a>
-  </nav>
+  <div class="top-in">
+    <a class="mark" href="#" aria-label="Home"><span class="mark-full" data-site="name">Joshua Freeman</span><span class="mark-short" aria-hidden="true">JF</span></a>
+    <nav aria-label="Main">
+      <a href="#work" data-nav="work">Work</a>
+      <a href="#games" data-nav="games">Game work</a>
+      <a href="#about" data-nav="about">About</a>
+    </nav>
+    <div class="top-act">
+      <a class="ext" data-site="artstation" href="https://www.artstation.com/" target="_blank" rel="noopener">ArtStation<span aria-hidden="true">↗</span></a>
+      <a class="btn solid" href="#contact">Contact <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+  </div>
 </header>
 
 <main id="app" tabindex="-1">
@@ -38,14 +42,20 @@
 </main>
 
 <footer class="foot">
-  <div class="foot-in">
-    <p class="foot-big">Have a project in mind?</p>
-    <div class="foot-links">
-      <a href="#about">Contact</a>
-      <a class="ext" data-site="artstation" href="https://www.artstation.com/" target="_blank" rel="noopener">ArtStation<span aria-hidden="true">↗</span></a>
-      <button type="button" class="linklike" data-top>Back to top</button>
+  <div class="foot-panel">
+    <div class="foot-in">
+      <p class="foot-big">Have a project in mind? Let's build it.</p>
+      <div class="foot-row">
+        <a class="btn solid" href="#contact">Get in touch <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <div class="foot-links">
+          <a href="#work">Work</a>
+          <a href="#games">Game work</a>
+          <a class="ext" data-site="artstation" href="https://www.artstation.com/" target="_blank" rel="noopener">ArtStation<span aria-hidden="true">↗</span></a>
+          <button type="button" class="linklike" data-top>Back to top</button>
+        </div>
+      </div>
+      <p class="foot-small">© <span data-year></span> <span data-site="name">Joshua Freeman</span>. All artwork by the artist unless noted.</p>
     </div>
-    <p class="foot-small">© <span data-year></span> <span data-site="name">Joshua Freeman</span>. All artwork by the artist unless noted.</p>
   </div>
 </footer>
 

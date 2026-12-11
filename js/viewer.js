@@ -9,8 +9,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const draco = new DRACOLoader().setDecoderPath('vendor/three/examples/jsm/libs/draco/gltf/');
 const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptDecoder);
 
-const BRASS = 0xc9a06a;
-const CLAY = new THREE.MeshStandardMaterial({ color: 0x9a9187, roughness: 0.78, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const BRASS = 0xd6dcff; // wireframe line colour
+const CLAY = new THREE.MeshStandardMaterial({ color: 0x8e8f95, roughness: 0.78, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
 function groundTexture() {
   const c = document.createElement('canvas');
@@ -46,14 +46,16 @@ export function createViewer(container, url, opts = {}) {
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.55;
+  scene.environmentIntensity = 0.8; // soft studio reflections for a glossy look
 
-  const key = new THREE.DirectionalLight(0xffe2c0, 2.2);
+  const key = new THREE.DirectionalLight(0xffffff, 2.3);
   key.position.set(-3, 4, 3);
-  const rim = new THREE.DirectionalLight(0xff8a4a, 2.6);
+  const rim = new THREE.DirectionalLight(0xb9c6ff, 2.6); // cool edge light
   rim.position.set(3.5, 1.5, -4);
-  const fill = new THREE.HemisphereLight(0x9a8a78, 0x0b0a09, 0.35);
-  scene.add(key, rim, fill);
+  const kick = new THREE.DirectionalLight(0xffb27a, 1.1); // faint warm kicker from the other side
+  kick.position.set(-4, 0.5, -3);
+  const fill = new THREE.HemisphereLight(0x9ea2b0, 0x050505, 0.3);
+  scene.add(key, rim, kick, fill);
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 1000);
   const controls = new OrbitControls(camera, renderer.domElement);

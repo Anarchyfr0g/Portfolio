@@ -12,7 +12,7 @@ js/app.js             page logic (you shouldn't need to touch it)
 js/viewer.js          the 3D viewer (you shouldn't need to touch it)
 projects/             one folder per project: model.glb + images
 vendor/three/         three.js library (MIT licence)
-fonts/                Cormorant Garamond + Inter (SIL Open Font Licence)
+fonts/                Inter (SIL Open Font Licence)
 CREDITS.md            where the placeholder models came from
 ```
 
@@ -104,7 +104,11 @@ At the top of `js/projects.js`:
 
 Also at the top of `js/projects.js`:
 
-- `name`, `title`, `intro`: the text in the big header on the home page
+- `name`: shown top left and in the footer
+- `headline`: the big line on the home page; `intro` is the paragraph under it
+- `badge`: the small rounded pill above the headline (set it to `""` to hide it)
+- `focus`: the row of words under the hero ("What I make")
+- `title`: used for search engines and browser tabs
 - `artstation`: your ArtStation link (used in the header, footer and home page)
 - `about.bio`: each `"..."` is one paragraph
 - `about.skills`: the "Focus" list
@@ -136,6 +140,10 @@ python -m http.server 8000
 then open `http://localhost:8000` in your browser. (Or just push to GitHub and check the live site.)
 
 ---
+
+## Parallax
+
+The home page layers drift at different speeds as you scroll, the hero follows the mouse a little on computers, and project images slide inside their frames. It's all switched off for visitors whose device asks for reduced motion. To tune it, change the `data-px` (scroll) and `data-mouse` (mouse) numbers on the hero in `js/app.js`: bigger moves more, `0` turns it off.
 
 ## How it stays fast
 
