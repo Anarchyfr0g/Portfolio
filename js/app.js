@@ -9,6 +9,7 @@ const img = (x) => (typeof x === 'string' ? { file: x, caption: '' } : x);
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const work = projects.filter((p) => p.section !== 'game');
 const games = projects.filter((p) => p.section === 'game');
+const row = (label, value) => (value ? `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>` : '');
 const num = (p) => String(projects.indexOf(p) + 1).padStart(2, '0');
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -116,6 +117,7 @@ function gamesPage() {
         <div>
           <span class="label">${num(p)} · ${esc(p.category)}</span>
           <h3>${esc(p.title)}</h3>
+          ${p.visits || p.role ? `<p class="game-facts">${[p.visits, p.role].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
           <p>${esc(p.description)}</p>
           <ul class="chips" style="margin-bottom:24px">${(p.tools || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
           <div class="actions"><a class="btn" href="#${esc(p.id)}">View in 3D</a>${linkBtn(p)}</div>
@@ -133,6 +135,7 @@ function aboutPage() {
       <span class="label reveal">About</span>
       <h1 class="reveal">${esc(site.name)}</h1>
       <p class="avail reveal"><span class="badge"><i></i>${esc(a.available)}</span></p>
+      ${a.resume ? `<p class="reveal" style="margin-top:28px"><a class="btn solid" href="${esc(a.resume)}" download>Download resume ${ARROW}</a></p>` : ''}
     </div>
     <div>
       <div class="bio reveal">${a.bio.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
@@ -182,7 +185,12 @@ function projectPage(p) {
           <dl class="specs">
             <div><dt>Triangles</dt><dd data-tris>${p.polycount ? esc(p.polycount) : '<span class="muted">counting…</span>'}</dd></div>
             <div><dt>Vertices</dt><dd data-verts><span class="muted">counting…</span></dd></div>
-            ${p.textures ? `<div><dt>Textures</dt><dd>${esc(p.textures)}</dd></div>` : ''}
+            ${row('Textures', p.textures)}
+            ${row('Texel density', p.texel)}
+            ${row('Role', p.role)}
+            ${row('Engine', p.engine)}
+            ${row('Time', p.time)}
+            ${row('Reach', p.visits)}
             <div><dt>Tools</dt><dd><ul class="chips">${(p.tools || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd></div>
           </dl>
           ${linkBtn(p) ? `<div class="actions">${linkBtn(p)}</div>` : ''}
@@ -193,8 +201,13 @@ function projectPage(p) {
       <div class="gal-head"><h2 class="reveal">Renders</h2></div>
       <div class="renders">${renders.map((r, i) => `<button class="shot reveal" type="button" data-full="${esc(path(p, r.file))}" data-cap="${esc(r.caption)}"><img src="${esc(path(p, r.file))}" alt="${esc(r.caption || `${p.title} render ${i + 1}`)}" loading="lazy" decoding="async" width="1920" height="1080"></button>`).join('')}</div>` : ''}
 
+      <section class="breakdown" id="breakdown" hidden>
+        <div class="gal-head"><h2>Breakdown</h2><p class="muted">Drawn live from the model file</p></div>
+        <div class="bd-grid"></div>
+      </section>
+
       ${proc.length ? `
-      <div class="gal-head"><h2 class="reveal">Process and breakdown</h2></div>
+      <div class="gal-head"><h2 class="reveal">Process</h2></div>
       <div class="process">${proc.map((r, i) => `<figure class="reveal"><button class="shot" type="button" data-full="${esc(path(p, r.file))}" data-cap="${esc(r.caption)}"><img src="${esc(path(p, r.file))}" alt="${esc(r.caption || `${p.title} process ${i + 1}`)}" loading="lazy" decoding="async" width="1600" height="1200"></button>${r.caption ? `<figcaption>${esc(r.caption)}</figcaption>` : ''}</figure>`).join('')}</div>` : ''}
 
       ${next && next !== p ? `<nav class="next" aria-label="Next project"><a href="#${esc(next.id)}"><span><small>Next project</small><strong>${esc(next.title)}</strong></span><span class="arrow">${ARROW}</span></a></nav>` : ''}
@@ -232,7 +245,7 @@ function mountViewer(el, { hero = false, stage = null, project = null } = {}) {
       if (hero && !fine) el.classList.add('static');
       const stats = await v.ready;
       el.classList.add('ready');
-      if (stage) wireStage(stage, v, stats, project);
+      if (stage) { wireStage(stage, v, stats, project); showBreakdown(stage.closest('article'), v, project); }
     } catch (err) {
       console.error(err);
       el.classList.add('ready');
@@ -271,6 +284,22 @@ function wireStage(stage, v, stats, p) {
       ({ spin: v.setSpin, wire: v.setWire, clay: v.setClay })[act](state[act]);
     } else if (act === 'reset') v.reset();
   });
+}
+
+// UV layout and texture maps, made in the browser from the loaded model, so every project gets them for free.
+function showBreakdown(article, v, p) {
+  const box = article && article.querySelector('#breakdown');
+  if (!box || !v.breakdown) return;
+  const run = async () => {
+    let parts = [];
+    try { parts = await v.breakdown(); } catch (err) { console.warn('breakdown', err); }
+    if (!parts.length || !box.isConnected) return;
+    box.querySelector('.bd-grid').innerHTML = parts.map((x) => `
+      <figure><button class="shot" type="button" data-full="${x.url}" data-cap="${esc(x.name)}"><img src="${x.url}" alt="${esc(`${p.title}: ${x.name}`)}" width="1024" height="1024" decoding="async"></button>
+      <figcaption>${esc(x.name)}${x.note ? `<small>${esc(x.note)}</small>` : ''}</figcaption></figure>`).join('');
+    box.hidden = false;
+  };
+  'requestIdleCallback' in window ? requestIdleCallback(run, { timeout: 1500 }) : setTimeout(run, 300);
 }
 
 function wireFullscreen(stage) {

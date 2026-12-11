@@ -183,8 +183,79 @@ export function createViewer(container, url, opts = {}) {
     });
   }
 
+  // Breakdown images made from the loaded model: its UV layout and each texture map it uses.
+  let bdJob = null;
+  const bdUrls = [];
+  const toUrl = (c, type) => new Promise((res) => c.toBlob((b) => {
+    if (!b) return res(null);
+    const u = URL.createObjectURL(b); bdUrls.push(u); res(u);
+  }, type, 0.88));
+  async function makeBreakdown() {
+    if (!model) return [];
+    const meshes = [], mats = new Set();
+    model.traverse((n) => {
+      if (!n.isMesh) return;
+      const m = originals.get(n) || n.material;
+      (Array.isArray(m) ? m : [m]).forEach((x) => x && mats.add(x));
+      if (n.geometry && n.geometry.attributes.uv) meshes.push(n);
+    });
+    const out = [];
+
+    // UV layout, with the base color faintly underneath when there's one main texture
+    if (meshes.length) {
+      const S = 1024, c = document.createElement('canvas');
+      c.width = c.height = S;
+      const g = c.getContext('2d');
+      g.fillStyle = '#0e0e10'; g.fillRect(0, 0, S, S);
+      const bases = [...new Set([...mats].map((m) => m.map && m.map.image).filter(Boolean))];
+      if (bases.length === 1) { try { g.globalAlpha = 0.28; g.drawImage(bases[0], 0, 0, S, S); } catch { /* not drawable */ } g.globalAlpha = 1; }
+      g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1;
+      for (let i = 1; i < 8; i++) { const t = (i * S) / 8; g.beginPath(); g.moveTo(t, 0); g.lineTo(t, S); g.moveTo(0, t); g.lineTo(S, t); g.stroke(); }
+      g.strokeStyle = 'rgba(214,220,255,.62)'; g.lineWidth = 1;
+      g.save(); g.beginPath(); g.rect(0, 0, S, S); g.clip();
+      let drawn = 0;
+      for (const n of meshes) {
+        const uv = n.geometry.attributes.uv, idx = n.geometry.index;
+        const count = idx ? idx.count : uv.count;
+        g.beginPath();
+        for (let i = 0; i + 2 < count && drawn < 400000; i += 3, drawn++) {
+          const a = idx ? idx.getX(i) : i, b = idx ? idx.getX(i + 1) : i + 1, d = idx ? idx.getX(i + 2) : i + 2;
+          g.moveTo(uv.getX(a) * S, uv.getY(a) * S);
+          g.lineTo(uv.getX(b) * S, uv.getY(b) * S);
+          g.lineTo(uv.getX(d) * S, uv.getY(d) * S);
+          g.closePath();
+        }
+        g.stroke();
+      }
+      g.restore();
+      const url = await toUrl(c, 'image/png');
+      if (url) out.push({ name: 'UV layout', note: meshes.length > 1 ? `${meshes.length} meshes` : '', url });
+    }
+
+    // Texture maps
+    const slots = [['map', 'Base color'], ['normalMap', 'Normal'], ['roughnessMap', 'Roughness and metal'], ['metalnessMap', 'Roughness and metal'], ['aoMap', 'Ambient occlusion'], ['emissiveMap', 'Emissive']];
+    const seen = new Set();
+    for (const m of mats) {
+      for (const [key, name] of slots) {
+        const im = m[key] && m[key].image;
+        if (!im || !im.width || seen.has(im) || out.length >= 7) continue;
+        seen.add(im);
+        try {
+          const k = Math.min(1, 1024 / Math.max(im.width, im.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+          c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+          const url = await toUrl(c, 'image/jpeg');
+          if (url) out.push({ name, note: `${im.width} × ${im.height}`, url });
+        } catch { /* compressed or not drawable: skip */ }
+      }
+    }
+    return out;
+  }
+
   return {
     ready,
+    breakdown() { return (bdJob ||= makeBreakdown()); },
     setSpin(on) { controls.autoRotate = on; wake(); },
     setWire(on) {
       if (!model) return;
@@ -204,6 +275,7 @@ export function createViewer(container, url, opts = {}) {
     reset() { if (home) { camera.position.copy(home); controls.target.set(0, 0, 0); controls.update(); wake(); } },
     dispose() {
       disposed = true;
+      bdUrls.forEach((u) => URL.revokeObjectURL(u));
       ro.disconnect(); io.disconnect();
       document.removeEventListener('visibilitychange', onVis);
       controls.dispose();

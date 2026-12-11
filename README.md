@@ -36,6 +36,8 @@ CREDITS.md            where the placeholder models came from
 Tips for a fast site: keep each `.glb` under about **10 MB** (under 5 MB is better on phones), and use 2K textures at most. Apply your scale (Ctrl+A → Scale) before exporting so the model sits right in the viewer.
 
 > The wireframe button shows triangles, because `.glb` files store triangles. If you want studios to see your quad flow, add a wireframe render from Blender to the "process" images too.
+>
+> The **Breakdown** section on each project page is made for you: the site draws the model's UV layout and shows every texture map inside the `.glb` (base color, normal, roughness and metal, AO, emissive) with its resolution. You don't add any files for it. It only shows maps that are packed into the `.glb`, so export with textures included.
 
 ### 2. Make the project folder
 
@@ -48,7 +50,7 @@ Put these in it:
 | `model.glb` | your model | under 10 MB |
 | `cover.jpg` | thumbnail for the grid | portrait, 1200 × 1500 |
 | `render-1.jpg`, `render-2.jpg`, … | finished renders | 1920 × 1080 or bigger |
-| `process-1.jpg`, … | blockout, wireframe, UVs, texture sheets | any |
+| `process-1.jpg`, … | blockout, Blender wireframe (quads), in-engine shots | any |
 
 JPG, PNG and WebP all work. You can use any file names, as long as they match what you type in step 3.
 
@@ -71,6 +73,11 @@ Open `js/projects.js`. Scroll to `export const projects = [`. Copy one whole blo
     tools: ["Blender", "Substance Painter"],
     polycount: "",                      // leave "" and the site counts triangles from the model
     textures: "2K PBR set",
+    role: "Solo",                       // or e.g. "Props and lighting, team of 4"
+    engine: "Unreal Engine 5",          // where it runs or was rendered
+    time: "3 weeks",
+    texel: "10.24 px/cm",               // texel density
+    visits: "",                         // Roblox only, e.g. "120K visits"
     renders: ["render-1.jpg", "render-2.jpg"],
     process: [
       { file: "process-1.jpg", caption: "Blockout" },
@@ -79,6 +86,8 @@ Open `js/projects.js`. Scroll to `export const projects = [`. Copy one whole blo
     link: { label: "", url: "" },       // e.g. { label: "Play on Roblox", url: "https://www.roblox.com/games/..." }
   },
 ```
+
+Any of `textures`, `role`, `engine`, `time`, `texel` and `visits` that you leave as `""` are hidden. The placeholder projects say "e.g." in these, so replace or blank them.
 
 Things that break the page if you get them wrong:
 
@@ -113,6 +122,7 @@ Also at the top of `js/projects.js`:
 - `about.bio`: each `"..."` is one paragraph
 - `about.skills`: the "Focus" list
 - `about.contact`: replace the placeholder email and links; delete a line to hide it. A line with `url: ""` shows as plain text.
+- `about.resume`: put your resume PDF in the site's main folder and type its name here, e.g. `"Joshua-Freeman-Resume.pdf"`. A "Download resume" button then shows on the About page.
 
 ### 6. Publish the change
 

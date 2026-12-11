@@ -283,6 +283,21 @@ h3 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3
 .process figcaption { padding: 12px 4px 0; font-size: 14px; color: var(--ink-3); }
 @media (max-width: 600px) { .process { grid-template-columns: 1fr; } }
 
+/* Breakdown: UV layout and texture maps drawn from the model */
+.breakdown[hidden] { display: none; }
+.breakdown { animation: bd-in .8s var(--ease) both; }
+@keyframes bd-in { from { opacity: 0; transform: translateY(18px); } }
+.gal-head p { margin: 0; font-size: 14px; }
+.bd-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(14px, 2vw, 24px); }
+.bd-grid figure { margin: 0; }
+.bd-grid .shot { aspect-ratio: 1; }
+.bd-grid .shot img { height: 100%; object-fit: contain; }
+.bd-grid figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 12px 4px 0; font-size: 14px; }
+.bd-grid figcaption small { color: var(--ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .bd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.game .game-facts { margin: -4px 0 14px; font-size: 14px; color: var(--ink-3); }
+@media (prefers-reduced-motion: reduce) { .breakdown { animation: none; } }
+
 .next { margin-top: clamp(80px, 10vw, 140px); border-top: 1px solid var(--line); }
 .next a { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: clamp(36px, 5vw, 64px) 0; }
 .next small { display: block; font-size: 14px; color: var(--ink-3); margin-bottom: 10px; }

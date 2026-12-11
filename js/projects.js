@@ -49,6 +49,8 @@ export const site = {
       { label: "LinkedIn", value: "linkedin.com/in/your-name", url: "https://www.linkedin.com/" },
       { label: "Discord", value: "your-handle", url: "" },
     ],
+    // A PDF of your resume, saved in the site's main folder. Leave "" to hide the button.
+    resume: "",
     available: "Open to studio roles, tech art roles, freelance and commissions.",
   },
 };
@@ -68,6 +70,12 @@ export const site = {
    process   breakdown / WIP images. Use "file.jpg" or
              { file: "file.jpg", caption: "Blockout" }
    polycount leave "" to count triangles automatically from the model
+   role      solo or team, and what you did, e.g. "Solo" or "Props and lighting, team of 4"
+   engine    where it runs or was rendered, e.g. "Unreal Engine 5" or "Roblox Studio"
+   time      how long it took, e.g. "3 weeks"
+   texel     texel density, e.g. "10.24 px/cm"
+   visits    Roblox only: visits or players, e.g. "120K visits"
+             Any of these left as "" are hidden on the site.
    link      optional button, e.g. to your Roblox game. Leave url "" to hide
    -------------------------------------------------------------------------- */
 
@@ -87,6 +95,10 @@ export const projects = [
     tools: ["Blender", "Substance Painter"],
     polycount: "",
     textures: "2K PBR set",
+    role: "e.g. Solo",
+    engine: "e.g. Unreal Engine 5",
+    time: "e.g. 2 weeks",
+    texel: "e.g. 10.24 px/cm",
     renders: ["render-1.jpg", "render-2.jpg"],
     process: [
       { file: "process-1.jpg", caption: "Wireframe" },
@@ -109,6 +121,10 @@ export const projects = [
     tools: ["Blender"],
     polycount: "",
     textures: "Flat colour",
+    role: "e.g. Solo",
+    engine: "e.g. Unreal Engine 5",
+    time: "e.g. 2 weeks",
+    texel: "e.g. 10.24 px/cm",
     renders: ["render-1.jpg", "render-2.jpg"],
     process: [
       { file: "process-1.jpg", caption: "Wireframe" },
@@ -131,6 +147,10 @@ export const projects = [
     tools: ["Blender", "Substance Painter"],
     polycount: "",
     textures: "1K PBR set",
+    role: "e.g. Solo",
+    engine: "e.g. Unreal Engine 5",
+    time: "e.g. 2 weeks",
+    texel: "e.g. 10.24 px/cm",
     renders: ["render-1.jpg", "render-2.jpg"],
     process: [
       { file: "process-1.jpg", caption: "Wireframe" },
@@ -153,6 +173,10 @@ export const projects = [
     tools: ["Blender"],
     polycount: "",
     textures: "1K PBR set",
+    role: "e.g. Solo",
+    engine: "e.g. Unreal Engine 5",
+    time: "e.g. 2 weeks",
+    texel: "e.g. 10.24 px/cm",
     renders: ["render-1.jpg", "render-2.jpg"],
     process: [
       { file: "process-1.jpg", caption: "Wireframe" },
@@ -175,6 +199,10 @@ export const projects = [
     tools: ["Blender"],
     polycount: "",
     textures: "1K PBR set",
+    role: "e.g. Solo",
+    engine: "e.g. Unreal Engine 5",
+    time: "e.g. 2 weeks",
+    texel: "e.g. 10.24 px/cm",
     renders: ["render-1.jpg", "render-2.jpg"],
     process: [{ file: "process-1.jpg", caption: "Wireframe" }],
     link: { label: "", url: "" },
@@ -196,6 +224,11 @@ export const projects = [
     tools: ["Blender", "Roblox Studio"],
     polycount: "",
     textures: "Vertex colour",
+    role: "e.g. Solo",
+    engine: "Roblox Studio",
+    time: "e.g. 2 weeks",
+    texel: "",
+    visits: "e.g. 120K visits",
     renders: ["render-1.jpg", "render-2.jpg"],
     process: [
       { file: "process-1.jpg", caption: "Wireframe" },
@@ -218,6 +251,11 @@ export const projects = [
     tools: ["Blender", "Roblox Studio"],
     polycount: "",
     textures: "Flat colour",
+    role: "e.g. Solo",
+    engine: "Roblox Studio",
+    time: "e.g. 2 weeks",
+    texel: "",
+    visits: "e.g. 120K visits",
     renders: ["render-1.jpg", "render-2.jpg"],
     process: [
       { file: "process-1.jpg", caption: "Wireframe" },
