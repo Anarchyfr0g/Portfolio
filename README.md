@@ -1,0 +1,149 @@
+# Joshua Freeman · 3D Art Portfolio
+
+A static portfolio site (HTML, CSS and JavaScript, no backend) with an interactive 3D viewer built on three.js. It runs on GitHub Pages for free.
+
+Everything you'll normally change lives in **one file: `js/projects.js`**. Your models and images go in **`projects/<project-name>/`**.
+
+```
+index.html            the page shell (header, footer)
+css/style.css         the look (colours, fonts, layout)
+js/projects.js        YOUR CONTENT: name, links, bio, contact, every project
+js/app.js             page logic (you shouldn't need to touch it)
+js/viewer.js          the 3D viewer (you shouldn't need to touch it)
+projects/             one folder per project: model.glb + images
+vendor/three/         three.js library (MIT licence)
+fonts/                Cormorant Garamond + Inter (SIL Open Font Licence)
+CREDITS.md            where the placeholder models came from
+```
+
+---
+
+## Add a new project (about 10 minutes)
+
+### 1. Export the model from Blender
+
+1. Select the objects you want in the model.
+2. **File → Export → glTF 2.0 (.glb/.gltf)**.
+3. In the export panel on the right:
+   - **Format:** `glTF Binary (.glb)`
+   - **Include → Limit to:** tick **Selected Objects**
+   - **Transform:** leave **+Y Up** ticked
+   - **Mesh:** tick **Apply Modifiers**
+   - **Material → Images:** choose **WebP** (or JPEG) to keep the file small
+   - Optional: **Compression** (Draco) makes heavy meshes much smaller. The site can read it.
+4. Name the file `model.glb` and save.
+
+Tips for a fast site: keep each `.glb` under about **10 MB** (under 5 MB is better on phones), and use 2K textures at most. Apply your scale (Ctrl+A → Scale) before exporting so the model sits right in the viewer.
+
+> The wireframe button shows triangles, because `.glb` files store triangles. If you want studios to see your quad flow, add a wireframe render from Blender to the "process" images too.
+
+### 2. Make the project folder
+
+Inside `projects/`, make a new folder with a short lowercase name, using dashes instead of spaces. Example: `projects/plasma-rifle/`
+
+Put these in it:
+
+| File | What it is | Size that looks best |
+|---|---|---|
+| `model.glb` | your model | under 10 MB |
+| `cover.jpg` | thumbnail for the grid | portrait, 1200 × 1500 |
+| `render-1.jpg`, `render-2.jpg`, … | finished renders | 1920 × 1080 or bigger |
+| `process-1.jpg`, … | blockout, wireframe, UVs, texture sheets | any |
+
+JPG, PNG and WebP all work. You can use any file names, as long as they match what you type in step 3.
+
+### 3. Add one entry to `js/projects.js`
+
+Open `js/projects.js`. Scroll to `export const projects = [`. Copy one whole block, from its `{` down to its `},`, and paste it where you want the project to appear in the list (higher = earlier on the page). Then change the values:
+
+```js
+  {
+    id: "plasma-rifle",                 // short name, used in the link: yoursite/#plasma-rifle
+    title: "Plasma Rifle",
+    section: "work",                    // "work" = main portfolio, "game" = Game Work (Roblox) page
+    featured: true,                     // true = shows in the big grid on the home page
+    category: "Hard-surface",
+    year: "2027",
+    folder: "projects/plasma-rifle/",   // the folder from step 2, ending with /
+    model: "model.glb",
+    cover: "cover.jpg",
+    description: "Two or three sentences: what it is, what you were going for, one thing you're proud of.",
+    tools: ["Blender", "Substance Painter"],
+    polycount: "",                      // leave "" and the site counts triangles from the model
+    textures: "2K PBR set",
+    renders: ["render-1.jpg", "render-2.jpg"],
+    process: [
+      { file: "process-1.jpg", caption: "Blockout" },
+      { file: "process-2.jpg", caption: "Wireframe" },
+    ],
+    link: { label: "", url: "" },       // e.g. { label: "Play on Roblox", url: "https://www.roblox.com/games/..." }
+  },
+```
+
+Things that break the page if you get them wrong:
+
+- Keep the **quotes** around text and the **comma** at the end of each line.
+- Each `id` must be **different** from every other project.
+- Don't use `work`, `games`, `about` or `contact` as an `id` (those are page names).
+- File names must match exactly, including capitals: `Render-1.JPG` is not `render-1.jpg`.
+
+To **remove** a project, delete its whole block and its folder. To **hide** one from the home grid but keep its page, set `featured: false`.
+
+### 4. Change the big model on the home page
+
+At the top of `js/projects.js`:
+
+```js
+  heroModel: "projects/plasma-rifle/model.glb",
+  heroProject: "plasma-rifle",
+```
+
+`heroModel` is the file to show. `heroProject` is the `id` of the project the caption links to. The hero is shown smaller than the project viewer and spins on its own, so pick a piece with a strong silhouette.
+
+### 5. Your name, links, bio and contact
+
+Also at the top of `js/projects.js`:
+
+- `name`, `title`, `intro`: the text in the big header on the home page
+- `artstation`: your ArtStation link (used in the header, footer and home page)
+- `about.bio`: each `"..."` is one paragraph
+- `about.skills`: the "Focus" list
+- `about.contact`: replace the placeholder email and links; delete a line to hide it. A line with `url: ""` shows as plain text.
+
+### 6. Publish the change
+
+**Easiest, on github.com (no tools to install):**
+
+1. Open your repository on github.com.
+2. To upload a project folder: go into `projects/`, click **Add file → Upload files**, and drag your whole new folder (e.g. `plasma-rifle`) onto the page. Click **Commit changes**.
+3. To edit `js/projects.js`: open the file, click the **pencil** icon, paste your entry, then click **Commit changes**.
+4. Wait about a minute. GitHub Pages rebuilds the site by itself. Refresh your site (on a phone, you may need to close and reopen the tab).
+
+**With GitHub Desktop (if you prefer working in folders on your computer):** drop the files into the repo folder, write a short summary, click **Commit to main**, then **Push origin**.
+
+If something looks broken after a change, the most common cause is a missing comma or quote in `js/projects.js`. GitHub keeps every version, so you can always open the file's **History** and go back.
+
+---
+
+## Look at the site on your own computer (optional)
+
+The site uses JavaScript modules, which browsers won't run straight from a double-clicked file. To preview locally, open a terminal in this folder and run:
+
+```
+python -m http.server 8000
+```
+
+then open `http://localhost:8000` in your browser. (Or just push to GitHub and check the live site.)
+
+---
+
+## How it stays fast
+
+- three.js and each model load only when a 3D viewer is about to scroll into view. Grid pages load images only.
+- Images below the fold load lazily.
+- The viewer stops drawing when it's off screen, when the tab is hidden, and when nothing is moving.
+- On phones the viewer renders at a lower resolution, and the home-page model doesn't capture your finger, so the page still scrolls.
+
+## Credits
+
+The placeholder models and their licences are listed in `CREDITS.md`. Replace them with your own work before sharing the site with studios.
