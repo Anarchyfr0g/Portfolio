@@ -37,6 +37,8 @@ Tips for a fast site: keep each `.glb` under about **10 MB** (under 5 MB is bett
 
 > The wireframe button shows triangles, because `.glb` files store triangles. If you want studios to see your quad flow, add a wireframe render from Blender to the "process" images too.
 >
+> Under the 3D viewer there's a **View** row: Lit, Clay, Base color, Normal, Roughness, Metal, AO and a UV checker, shown on the model itself. Only the maps your `.glb` actually has get a button. A `.glb` doesn't store height maps, so a height map baked into your normal map shows under Normal.
+>
 > The **Breakdown** section on each project page is made for you: the site draws the model's UV layout and shows every texture map inside the `.glb` (base color, normal, roughness and metal, AO, emissive) with its resolution. You don't add any files for it. It only shows maps that are packed into the `.glb`, so export with textures included.
 
 ### 2. Make the project folder
@@ -150,6 +152,10 @@ python -m http.server 8000
 then open `http://localhost:8000` in your browser. (Or just push to GitHub and check the live site.)
 
 ---
+
+## Motion
+
+Headlines slide in word by word, the hero glows drift, the "What I make" words scroll in a loop, cards tilt toward the mouse, models turn in as they load, and a thin line under the header shows how far down the page you are. All of it switches off for anyone whose device asks for reduced motion.
 
 ## Parallax
 

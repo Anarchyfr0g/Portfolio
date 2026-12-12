@@ -9,6 +9,9 @@ const img = (x) => (typeof x === 'string' ? { file: x, caption: '' } : x);
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const work = projects.filter((p) => p.section !== 'game');
 const games = projects.filter((p) => p.section === 'game');
+// Splits a heading into words that slide up one after another when the page opens.
+const split = (text) => String(text ?? '').split(/\s+/).filter(Boolean).map((w, i) => `<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ');
+const VIEW_NAMES = { lit: 'Lit', clay: 'Clay', color: 'Base color', normal: 'Normal', rough: 'Roughness', metal: 'Metal', ao: 'AO', uv: 'UV checker' };
 const row = (label, value) => (value ? `<div><dt>${label}</dt><dd>${esc(value)}</dd></div>` : '');
 const num = (p) => String(projects.indexOf(p) + 1).padStart(2, '0');
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
@@ -61,7 +64,7 @@ function home() {
       <div class="hero-grid">
         <div class="hero-text" data-px="0.14">
           ${site.badge ? `<span class="badge reveal"><i></i>${esc(site.badge)}</span>` : ''}
-          <h1 class="reveal">${esc(site.headline || site.title)}</h1>
+          <h1 class="split" aria-label="${esc(site.headline || site.title)}"><span aria-hidden="true">${split(site.headline || site.title)}</span></h1>
           <p class="lede reveal">${esc(site.intro)}</p>
           <div class="hero-actions reveal">
             <a class="btn solid" href="#work">View work ${ARROW}</a>
@@ -75,7 +78,7 @@ function home() {
           ${hero ? `<a class="hero-cap" href="#${esc(hero.id)}"><img src="${esc(path(hero, hero.cover))}" alt="" width="34" height="34"><span><strong>${esc(hero.title)}</strong> · view in 3D</span></a>` : ''}
         </div>
       </div>
-      ${focus.length ? `<div class="strip"><p class="reveal">What I make</p><ul class="reveal">${focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul></div>` : ''}
+      ${focus.length ? `<div class="strip"><p class="reveal">What I make</p><div class="marquee reveal">${[0, 1, 2].map((k) => `<ul${k ? ' aria-hidden="true"' : ''}>${focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`).join('')}</div></div>` : ''}
     </div>
   </section>
 
@@ -159,7 +162,7 @@ function projectPage(p) {
     <header class="proj-head wrap">
       <a class="back" href="${p.section === 'game' ? '#games' : '#work'}"><span aria-hidden="true">←</span> ${p.section === 'game' ? 'All game work' : 'All work'}</a>
       <div class="label">${num(p)} · ${esc(p.category)} · ${esc(p.year)}</div>
-      <h1>${esc(p.title)}</h1>
+      <h1 class="split" aria-label="${esc(p.title)}"><span aria-hidden="true">${split(p.title)}</span></h1>
     </header>
 
     <div class="wrap">
@@ -173,11 +176,12 @@ function projectPage(p) {
         <div class="tools" role="toolbar" aria-label="Viewer controls">
           <button type="button" data-act="spin" aria-pressed="true" disabled>${ICON.spin}<span>Spin</span></button>
           <button type="button" data-act="wire" aria-pressed="false" disabled>${ICON.wire}<span>Wire<span class="lbl-long">frame</span></span></button>
-          <button type="button" data-act="clay" aria-pressed="false" disabled>${ICON.clay}<span>Clay</span></button>
           <button type="button" data-act="reset" disabled>${ICON.reset}<span>Reset</span></button>
           <button type="button" data-act="full">${ICON.full}<span class="lbl-long">Fullscreen</span></button>
         </div>
       </div>
+
+      <div class="views" role="toolbar" aria-label="Show the model as" hidden></div>
 
       <section class="info">
         <p class="desc reveal">${esc(p.description)}</p>
@@ -267,12 +271,48 @@ function mountViewer(el, { hero = false, stage = null, project = null } = {}) {
   viewers.push({ dispose() { gone = true; io.disconnect(); } });
 }
 
+const MAP_NOTES = {
+  color: 'Base color, unlit', normal: 'Normal map', rough: 'Roughness (white = rough)', metal: 'Metal (white = metal)',
+  ao: 'Ambient occlusion', uv: 'UV checker: even squares mean even texel density', clay: 'Clay, no textures',
+};
+// Counts a number up from zero, for a bit of life when the model's stats arrive.
+function countUp(el, to, suffix = '') {
+  const fmt = (n) => Math.round(n).toLocaleString('en-US');
+  if (!el) return;
+  if (calm) { el.innerHTML = fmt(to) + suffix; return; }
+  const t0 = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - t, 3);
+    el.innerHTML = fmt(to * e) + suffix;
+    if (t < 1 && el.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
 function wireStage(stage, v, stats, p) {
   const fmt = (n) => n.toLocaleString('en-US');
-  stage.querySelector('.readout').textContent = `${fmt(stats.tris)} tris · ${fmt(stats.verts)} verts`;
-  if (!p.polycount) stage.closest('article').querySelector('[data-tris]').innerHTML = `${fmt(stats.tris)}<small>counted from the model</small>`;
-  stage.closest('article').querySelector('[data-verts]').textContent = fmt(stats.verts);
-  const state = { spin: true, wire: false, clay: false };
+  const article = stage.closest('article');
+  const readout = stage.querySelector('.readout');
+  const base = `${fmt(stats.tris)} tris · ${fmt(stats.verts)} verts`;
+  readout.textContent = base;
+  if (!p.polycount) countUp(article.querySelector('[data-tris]'), stats.tris, '<small>counted from the model</small>');
+  countUp(article.querySelector('[data-verts]'), stats.verts);
+
+  // the row of looks under the viewer: lit, clay and each map the model has
+  const row = article.querySelector('.views');
+  const looks = v.views ? v.views() : [];
+  if (row && looks.length > 2) {
+    row.innerHTML = `<span class="views-label">View</span>${looks.map((k) => `<button type="button" data-view="${k}" aria-pressed="${k === 'lit'}">${esc(VIEW_NAMES[k] || k)}</button>`).join('')}`;
+    row.hidden = false;
+    row.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-view]');
+      if (!b) return;
+      v.setView(b.dataset.view);
+      row.querySelectorAll('[data-view]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      readout.textContent = MAP_NOTES[b.dataset.view] ? `${MAP_NOTES[b.dataset.view]} · ${base}` : base;
+    });
+  }
+  const state = { spin: true, wire: false };
   stage.querySelectorAll('.tools button').forEach((b) => (b.disabled = false));
   stage.querySelector('.tools').addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
@@ -281,7 +321,7 @@ function wireStage(stage, v, stats, p) {
     if (act in state) {
       state[act] = !state[act];
       b.setAttribute('aria-pressed', String(state[act]));
-      ({ spin: v.setSpin, wire: v.setWire, clay: v.setClay })[act](state[act]);
+      ({ spin: v.setSpin, wire: v.setWire })[act](state[act]);
     } else if (act === 'reset') v.reset();
   });
 }
@@ -421,6 +461,38 @@ if (finePointer && !calm) {
   }, { passive: true });
 }
 
+/* ---------- a bit of life ----------
+   Cards tilt toward the mouse with a soft shine, the hero panel has a light that follows the mouse,
+   and a thin line at the top shows how far down the page you are. */
+function setupTilt() {
+  if (calm || !finePointer) return;
+  app.querySelectorAll('.card .frame, .game-img').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      el.classList.add('tilting');
+      el.style.setProperty('--ry', `${((x - 0.5) * 8).toFixed(2)}deg`);
+      el.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
+      el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    });
+    el.addEventListener('pointerleave', () => { el.classList.remove('tilting'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
+  });
+  const panel = app.querySelector('.hero-panel');
+  if (panel) panel.addEventListener('pointermove', (e) => {
+    const r = panel.getBoundingClientRect();
+    panel.style.setProperty('--sx', `${e.clientX - r.left}px`);
+    panel.style.setProperty('--sy', `${e.clientY - r.top}px`);
+  });
+}
+const bar = document.querySelector('.progress');
+let barFrame = 0;
+function barTick() {
+  barFrame = 0;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, window.scrollY / max).toFixed(4) : 0})`;
+}
+window.addEventListener('scroll', () => { if (!barFrame) barFrame = requestAnimationFrame(barTick); }, { passive: true });
+
 /* ---------- router ---------- */
 function route() {
   viewers.forEach((v) => v.dispose());
@@ -443,6 +515,8 @@ function route() {
 
   app.querySelectorAll('.reveal').forEach((el) => revealer.observe(el));
   setupParallax();
+  setupTilt();
+  barTick();
   app.querySelectorAll('.viewer[data-hero]').forEach((el) => mountViewer(el, { hero: true }));
   const stage = app.querySelector('#stage');
   if (stage) { mountViewer(stage.querySelector('.viewer'), { stage, project: p }); wireFullscreen(stage); }

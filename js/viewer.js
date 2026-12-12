@@ -12,6 +12,46 @@ const loader = new GLTFLoader().setDRACOLoader(draco).setMeshoptDecoder(MeshoptD
 const BRASS = 0xd6dcff; // wireframe line colour
 const CLAY = new THREE.MeshStandardMaterial({ color: 0x8e8f95, roughness: 0.78, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
 
+// Looks the project viewer can switch between. 'lit' is the finished look.
+export const VIEW_NAMES = {
+  lit: 'Lit', clay: 'Clay', color: 'Base color', normal: 'Normal', rough: 'Roughness', metal: 'Metal', ao: 'AO', uv: 'UV checker',
+};
+const FLAT = new THREE.MeshStandardMaterial({ color: 0x34343a, roughness: 0.9, metalness: 0, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Shows one channel of a data texture (or all of it) as it's stored, with no lighting.
+function channelMaterial(tex, mask, src) {
+  tex.updateMatrix();
+  return new THREE.ShaderMaterial({
+    uniforms: { tex: { value: tex }, uvT: { value: tex.matrix }, mask: { value: new THREE.Vector4(...(mask || [0, 0, 0, 0])) }, rgb: { value: mask ? 0 : 1 } },
+    vertexShader: 'uniform mat3 uvT; varying vec2 vUv; void main() { vUv = (uvT * vec3(uv, 1.0)).xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform sampler2D tex; uniform vec4 mask; uniform float rgb; varying vec2 vUv; void main() { vec4 c = texture2D(tex, vUv); gl_FragColor = vec4(rgb > 0.5 ? c.rgb : vec3(dot(c, mask)), 1.0); }',
+    side: src.side, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1,
+  });
+}
+
+// A colourful numbered grid, the classic way to check UV stretching and seams.
+let checker = null;
+function checkerTexture() {
+  if (checker) return checker;
+  const N = 8, S = 1024, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d'), k = S / N;
+  g.font = `600 ${k * 0.3}px Inter, system-ui, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const hue = (x / N) * 300 + y * 6, dark = (x + y) % 2;
+    g.fillStyle = `hsl(${hue} ${dark ? 45 : 60}% ${dark ? 30 : 62}%)`;
+    g.fillRect(x * k, y * k, k, k);
+    g.fillStyle = dark ? 'rgba(255,255,255,.8)' : 'rgba(0,0,0,.7)';
+    g.fillText(`${'ABCDEFGH'[y]}${x + 1}`, x * k + k / 2, y * k + k / 2);
+  }
+  checker = new THREE.CanvasTexture(c);
+  checker.colorSpace = THREE.SRGBColorSpace;
+  checker.anisotropy = 4;
+  return checker;
+}
+
 function groundTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -71,7 +111,7 @@ export function createViewer(container, url, opts = {}) {
   const pivot = new THREE.Group();
   scene.add(pivot);
 
-  let model = null, wire = null, home = null, disposed = false;
+  let model = null, wire = null, home = null, disposed = false, view = 'lit', intro = null;
   let visible = true, running = false, idleUntil = 0;
   const originals = new Map();
 
@@ -97,7 +137,13 @@ export function createViewer(container, url, opts = {}) {
   }
   function tick(now) {
     if (disposed) return;
-    const keepGoing = visible && !document.hidden && (controls.autoRotate || now < idleUntil);
+    if (intro) {
+      const t = Math.min(1, (now - (intro.t0 ||= now)) / 1400), e = 1 - Math.pow(1 - t, 4);
+      pivot.rotation.y = -0.9 * (1 - e);
+      pivot.scale.setScalar(0.86 + 0.14 * e);
+      if (t >= 1) intro = null;
+    }
+    const keepGoing = visible && !document.hidden && (controls.autoRotate || now < idleUntil || intro);
     if (!keepGoing) { running = false; return; }
     controls.update();
     renderer.render(scene, camera);
@@ -160,6 +206,7 @@ export function createViewer(container, url, opts = {}) {
         });
         pivot.add(model);
         frame();
+        if (!calmMotion) { intro = {}; pivot.scale.setScalar(0.86); pivot.rotation.y = -0.9; }
         resize();
         const stats = countStats();
         o.onStats && o.onStats(stats);
@@ -181,6 +228,48 @@ export function createViewer(container, url, opts = {}) {
       n.add(seg);
       wire.push(seg);
     });
+  }
+
+  // Switching looks: each original material gets a stand-in per look, made once and reused.
+  const lookups = new Map();
+  function viewMaterial(mode, m) {
+    if (mode === 'clay') return CLAY;
+    let per = lookups.get(mode);
+    if (!per) lookups.set(mode, (per = new Map()));
+    if (per.has(m)) return per.get(m);
+    const off = { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: m.side };
+    let v;
+    if (mode === 'color') v = new THREE.MeshBasicMaterial({ ...off, map: m.map || null, color: m.color ? m.color.clone() : 0xffffff, vertexColors: !!m.vertexColors, toneMapped: false, transparent: m.transparent, alphaTest: m.alphaTest });
+    else if (mode === 'normal') v = m.normalMap ? channelMaterial(m.normalMap, null, m) : new THREE.MeshNormalMaterial(off);
+    else if (mode === 'rough') v = m.roughnessMap ? channelMaterial(m.roughnessMap, [0, 1, 0, 0], m) : FLAT;
+    else if (mode === 'metal') v = m.metalnessMap ? channelMaterial(m.metalnessMap, [0, 0, 1, 0], m) : FLAT;
+    else if (mode === 'ao') v = m.aoMap ? channelMaterial(m.aoMap, [1, 0, 0, 0], m) : FLAT;
+    else if (mode === 'uv') v = new THREE.MeshStandardMaterial({ ...off, map: checkerTexture(), roughness: 0.7, metalness: 0 });
+    else v = m;
+    per.set(m, v);
+    return v;
+  }
+  function listViews() {
+    if (!model) return [];
+    const has = { rough: false, metal: false, ao: false, uv: false };
+    model.traverse((n) => {
+      if (!n.isMesh) return;
+      if (n.geometry && n.geometry.attributes.uv) has.uv = true;
+      const m = originals.get(n) || n.material;
+      (Array.isArray(m) ? m : [m]).forEach((x) => { if (!x) return; if (x.roughnessMap) has.rough = true; if (x.metalnessMap) has.metal = true; if (x.aoMap) has.ao = true; });
+    });
+    return ['lit', 'clay', 'color', 'normal', ...['rough', 'metal', 'ao', 'uv'].filter((k) => has[k])];
+  }
+  function setView(mode) {
+    if (!model) return;
+    view = VIEW_NAMES[mode] ? mode : 'lit';
+    model.traverse((n) => {
+      if (!n.isMesh) return;
+      if (!originals.has(n)) originals.set(n, n.material);
+      const orig = originals.get(n);
+      n.material = view === 'lit' ? orig : Array.isArray(orig) ? orig.map((m) => viewMaterial(view, m)) : viewMaterial(view, orig);
+    });
+    wake();
   }
 
   // Breakdown images made from the loaded model: its UV layout and each texture map it uses.
@@ -263,15 +352,10 @@ export function createViewer(container, url, opts = {}) {
       if (wire) wire.forEach((l) => (l.visible = on));
       wake();
     },
-    setClay(on) {
-      if (!model) return;
-      model.traverse((n) => {
-        if (!n.isMesh) return;
-        if (on) { if (!originals.has(n)) originals.set(n, n.material); n.material = CLAY; }
-        else if (originals.has(n)) n.material = originals.get(n);
-      });
-      wake();
-    },
+    setClay(on) { setView(on ? 'clay' : 'lit'); },
+    setView,
+    views: listViews,
+    get view() { return view; },
     reset() { if (home) { camera.position.copy(home); controls.target.set(0, 0, 0); controls.update(); wake(); } },
     dispose() {
       disposed = true;
@@ -280,6 +364,7 @@ export function createViewer(container, url, opts = {}) {
       document.removeEventListener('visibilitychange', onVis);
       controls.dispose();
       originals.forEach((m, n) => (n.material = m));
+      lookups.forEach((per) => per.forEach((v, m) => { if (v !== m && v !== FLAT && v !== CLAY) v.dispose(); }));
       scene.traverse((n) => {
         if (n.geometry) n.geometry.dispose();
         const m = n.material;
