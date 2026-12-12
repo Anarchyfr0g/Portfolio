@@ -141,6 +141,19 @@ If something looks broken after a change, the most common cause is a missing com
 
 ---
 
+## Add a drawing to the Sketchbook
+
+1. Save the drawing as a JPG or PNG in the `sketchbook/` folder, e.g. `sketchbook/mech-concept.jpg`. Around 1600 px on the long side is plenty.
+2. At the bottom of `js/projects.js`, under `sketchbook`, copy one line and change it:
+
+```js
+    { file: "mech-concept.jpg", title: "Mech concept", note: "Concept for Sentinel Helm", year: "2027" },
+```
+
+The first line in the list shows first. The five drawings there now are placeholders, so delete their lines and files once you have your own. Deleting every line hides the Sketchbook page and its menu link.
+
+Only add drawings you'd be happy for a studio to see. A sketch you made before modeling a project also works well in that project's `process` images.
+
 ## Look at the site on your own computer (optional)
 
 The site uses JavaScript modules, which browsers won't run straight from a double-clicked file. To preview locally, open a terminal in this folder and run:

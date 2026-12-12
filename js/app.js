@@ -1,6 +1,6 @@
 // Site logic: page routing, rendering pages from projects.js, galleries, viewer wiring.
 // You shouldn't need to edit this file. Content lives in js/projects.js.
-import { site, projects } from './projects.js';
+import { site, projects, sketchbook } from './projects.js';
 
 const app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -9,6 +9,7 @@ const img = (x) => (typeof x === 'string' ? { file: x, caption: '' } : x);
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
 const work = projects.filter((p) => p.section !== 'game');
 const games = projects.filter((p) => p.section === 'game');
+const drawings = (sketchbook && sketchbook.drawings) || [];
 // Splits a heading into words that slide up one after another when the page opens.
 const split = (text) => String(text ?? '').split(/\s+/).filter(Boolean).map((w, i) => `<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ');
 const VIEW_NAMES = { lit: 'Lit', clay: 'Clay', color: 'Base color', normal: 'Normal', rough: 'Roughness', metal: 'Metal', ao: 'AO', uv: 'UV checker' };
@@ -24,6 +25,7 @@ const getViewer = () => (loadViewerModule ||= import('./viewer.js'));
 /* ---------- shared bits ---------- */
 document.querySelectorAll('[data-site=name]').forEach((el) => (el.textContent = site.name));
 document.querySelectorAll('[data-site=artstation]').forEach((el) => (el.href = site.artstation));
+if (!drawings.length) document.querySelectorAll('[href="#sketchbook"]').forEach((a) => a.remove());
 document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
 document.querySelector('[data-top]').addEventListener('click', () => window.scrollTo({ top: 0 }));
 const header = document.querySelector('.top');
@@ -126,6 +128,25 @@ function gamesPage() {
           <div class="actions"><a class="btn" href="#${esc(p.id)}">View in 3D</a>${linkBtn(p)}</div>
         </div>
       </article>`).join('')}
+    </div>
+  </section>`;
+}
+
+function sketchPage() {
+  return `
+  <section class="proj-head wrap">
+    <span class="label reveal">Drawing</span>
+    <h1 class="split" aria-label="Sketchbook" style="font-size:clamp(44px,7vw,96px);line-height:1;margin-top:16px"><span aria-hidden="true">${split('Sketchbook')}</span></h1>
+    ${sketchbook.intro ? `<p class="lede reveal" style="margin-top:22px">${esc(sketchbook.intro)}</p>` : ''}
+  </section>
+  <section class="wrap" style="padding-top:clamp(40px,6vw,80px)">
+    <div class="sketches">
+      ${drawings.map((d, i) => {
+        const src = path({ folder: 'sketchbook/' }, d.file);
+        const cap = [d.title, d.note].filter(Boolean).join(' · ');
+        return `<figure class="sketch reveal" style="--d:${(i % 3) * 90}ms"><button class="shot" type="button" data-full="${esc(src)}" data-cap="${esc(cap)}"><img src="${esc(src)}" alt="${esc(d.title || `Drawing ${i + 1}`)}" loading="lazy" decoding="async"></button>
+        <figcaption><span>${esc(d.title)}</span>${d.note || d.year ? `<small>${esc([d.note, d.year].filter(Boolean).join(' · '))}</small>` : ''}</figcaption></figure>`;
+      }).join('')}
     </div>
   </section>`;
 }
@@ -502,12 +523,13 @@ function route() {
   let page = 'home', html;
   if (id === 'games') { page = 'games'; html = gamesPage(); }
   else if (id === 'about' || id === 'contact') { page = 'about'; html = aboutPage(); }
+  else if (id === 'sketchbook' && drawings.length) { page = 'sketchbook'; html = sketchPage(); }
   else if (byId[id]) { page = 'project'; html = projectPage(byId[id]); }
   else html = home();
   app.innerHTML = html;
 
   const p = byId[id];
-  document.title = p ? `${p.title} · ${site.name}` : page === 'games' ? `Game work · ${site.name}` : page === 'about' ? `About · ${site.name}` : `${site.name} · 3D Artist`;
+  document.title = p ? `${p.title} · ${site.name}` : page === 'games' ? `Game work · ${site.name}` : page === 'about' ? `About · ${site.name}` : page === 'sketchbook' ? `Sketchbook · ${site.name}` : `${site.name} · 3D Artist`;
   document.querySelectorAll('[data-nav]').forEach((a) => {
     const on = a.dataset.nav === (page === 'project' ? (p.section === 'game' ? 'games' : 'work') : page === 'home' && id === 'work' ? 'work' : page);
     on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');

@@ -264,3 +264,26 @@ export const projects = [
     link: { label: "Play on Roblox", url: "" },
   },
 ];
+
+/* --------------------------------------------------------------------------
+   SKETCHBOOK
+   Your drawings, shown on their own page (yoursite/#sketchbook).
+   Put the image files in the "sketchbook/" folder and add one line each below.
+   Only add pieces you're happy for a studio to see. Delete every line to hide
+   the page and its menu link.
+
+   file     the image in the sketchbook/ folder
+   title    a few words
+   note     optional, e.g. "Concept for Sentinel Helm" or "30-minute study"
+   -------------------------------------------------------------------------- */
+
+export const sketchbook = {
+  intro: "Drawing practice and concept sketches. Perspective, form and shape studies that feed into my 3D work.",
+  drawings: [
+    { file: "perspective-boxes.jpg", title: "Perspective boxes", note: "Placeholder drawing", year: "2026" },
+    { file: "helmet-thumbnails.jpg", title: "Helmet thumbnails", note: "Placeholder drawing", year: "2026" },
+    { file: "cylinders.jpg", title: "Cylinders and ellipses", note: "Placeholder drawing", year: "2026" },
+    { file: "value-spheres.jpg", title: "Value and form", note: "Placeholder drawing", year: "2026" },
+    { file: "line-drills.jpg", title: "Line and ellipse drills", note: "Placeholder drawing", year: "2026" },
+  ],
+};

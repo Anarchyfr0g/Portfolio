@@ -21,3 +21,4 @@ All placeholder images (`cover.jpg`, `render-*.jpg`, `process-*.jpg`) were rende
 
 - three.js r170, MIT licence: `vendor/three/LICENSE`
 - Inter, SIL Open Font Licence 1.1: `fonts/LICENSE-Inter.txt`
+- Sketchbook placeholder drawings (`sketchbook/`): generated for this template. Replace them with your own.
