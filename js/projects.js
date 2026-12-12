@@ -36,6 +36,7 @@ export const site = {
     bio: [
       "I'm Joshua Freeman, a 3D artist. I came to 3D through game development and art school, and I treat games as art: every prop and every space should feel made by hand and made on purpose.",
       "My focus is hard-surface modeling in Blender, environment and level design, and game-ready art for Roblox projects. I care about clean topology, readable silhouettes and assets that hold up in an engine, not only in a render.",
+      "3D modeling is still my main craft. Right now I'm a beginner at drawing and studying it on the side: perspective, form and value studies that make my modeling stronger. You can follow my practice on the Sketchbook page.",
     ],
     skills: [
       "Hard-surface modeling",
@@ -44,6 +45,7 @@ export const site = {
       "Roblox game art",
       "Blender",
       "Texturing and look development",
+      "Drawing (beginner, currently studying)",
     ],
     // Contact details. Replace the placeholders, or delete a line you don't want shown.
     contact: [
