@@ -168,7 +168,11 @@ then open `http://localhost:8000` in your browser. (Or just push to GitHub and c
 
 ## Motion
 
-Headlines slide in word by word, the hero glows drift, the "What I make" words scroll in a loop, cards tilt toward the mouse, models turn in as they load, and a thin line under the header shows how far down the page you are. All of it switches off for anyone whose device asks for reduced motion.
+Headlines slide in word by word, the hero glows drift, the "What I make" words scroll in a loop, cards tilt toward the mouse, models turn in as they load, and a thin line under the header shows how far down the page you are. The home page model turns and moves closer as you scroll past it, and pages fade into each other when you click between them. All of it switches off for anyone whose device asks for reduced motion.
+
+## Grain
+
+A faint film grain sits over the whole site. Change `grain` in `js/projects.js` to `"fine"`, `"film"`, `"heavy"`, `"paper"` or `"off"`. To try them side by side, add `grainPicker: true` under it and a small switcher shows in the bottom corner; take that line out again before you publish.
 
 ## Parallax
 

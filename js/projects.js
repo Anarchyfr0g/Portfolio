@@ -29,6 +29,9 @@ export const site = {
   // Which project the hero links to (the "id" of a project below).
   heroProject: "sentinel-helm",
 
+  // A faint film grain over the whole site: "off", "fine", "film", "heavy" or "paper".
+  grain: "film",
+
   about: {
     bio: [
       "I'm Joshua Freeman, a 3D artist. I came to 3D through game development and art school, and I treat games as art: every prop and every space should feel made by hand and made on purpose.",

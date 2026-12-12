@@ -108,8 +108,12 @@ export function createViewer(container, url, opts = {}) {
   controls.autoRotate = o.spin;
   controls.autoRotateSpeed = 1.1;
 
+  // scrollRig turns the model as the page scrolls (setScroll); pivot holds the model and its intro.
+  const scrollRig = new THREE.Group();
+  scene.add(scrollRig);
   const pivot = new THREE.Group();
-  scene.add(pivot);
+  scrollRig.add(pivot);
+  let scrollNow = 0, scrollGoal = 0;
 
   let model = null, wire = null, home = null, disposed = false, view = 'lit', intro = null;
   let visible = true, running = false, idleUntil = 0;
@@ -143,7 +147,15 @@ export function createViewer(container, url, opts = {}) {
       pivot.scale.setScalar(0.86 + 0.14 * e);
       if (t >= 1) intro = null;
     }
-    const keepGoing = visible && !document.hidden && (controls.autoRotate || now < idleUntil || intro);
+    const easing = Math.abs(scrollGoal - scrollNow) > 0.0005;
+    if (easing) {
+      scrollNow += (scrollGoal - scrollNow) * 0.12;
+      scrollRig.rotation.y = scrollNow * 1.5;
+      scrollRig.rotation.x = scrollNow * 0.28;
+      camera.zoom = 1 + scrollNow * 0.3;
+      camera.updateProjectionMatrix();
+    }
+    const keepGoing = visible && !document.hidden && (controls.autoRotate || now < idleUntil || intro || easing);
     if (!keepGoing) { running = false; return; }
     controls.update();
     renderer.render(scene, camera);
@@ -353,6 +365,12 @@ export function createViewer(container, url, opts = {}) {
       wake();
     },
     setClay(on) { setView(on ? 'clay' : 'lit'); },
+    // t from 0 (top of the page) to 1 (scrolled past the hero): turns and pushes in on the model.
+    setScroll(t) {
+      if (calmMotion) return;
+      scrollGoal = Math.max(0, Math.min(1, t));
+      wake();
+    },
     setView,
     views: listViews,
     get view() { return view; },

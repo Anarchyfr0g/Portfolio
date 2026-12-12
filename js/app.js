@@ -28,6 +28,25 @@ document.querySelectorAll('[data-site=artstation]').forEach((el) => (el.href = s
 if (!drawings.length) document.querySelectorAll('[href="#sketchbook"]').forEach((a) => a.remove());
 document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
 document.querySelector('[data-top]').addEventListener('click', () => window.scrollTo({ top: 0 }));
+
+/* ---------- grain ----------
+   A faint film-grain layer over the whole site. Pick the style with site.grain in js/projects.js. */
+const GRAIN = ['off', 'fine', 'film', 'heavy', 'paper'];
+const root = document.documentElement;
+root.dataset.grain = GRAIN.includes(site.grain) ? site.grain : 'off';
+if (site.grainPicker) {
+  // Only for trying styles side by side. Leave grainPicker out on the live site.
+  const pick = document.createElement('div');
+  pick.className = 'grain-pick';
+  pick.setAttribute('role', 'group');
+  pick.setAttribute('aria-label', 'Grain style');
+  pick.innerHTML = '<span>Grain</span>' + GRAIN.map((g) => `<button type="button" data-g="${g}">${g[0].toUpperCase() + g.slice(1)}</button>`).join('');
+  const mark = () => pick.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === root.dataset.grain)));
+  pick.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { root.dataset.grain = b.dataset.g; mark(); } });
+  mark();
+  document.body.appendChild(pick);
+}
+
 const header = document.querySelector('.top');
 const onScroll = () => header.classList.toggle('scrolled', window.scrollY > 24);
 window.addEventListener('scroll', onScroll, { passive: true });
@@ -267,6 +286,7 @@ function mountViewer(el, { hero = false, stage = null, project = null } = {}) {
         },
       });
       viewers.push(v);
+      if (hero) { heroViewer = v; heroTick(); }
       if (hero && !fine) el.classList.add('static');
       const stats = await v.ready;
       el.classList.add('ready');
@@ -514,8 +534,22 @@ function barTick() {
 }
 window.addEventListener('scroll', () => { if (!barFrame) barFrame = requestAnimationFrame(barTick); }, { passive: true });
 
+/* ---------- hero model follows the scroll ----------
+   As you scroll past the home hero, the model turns and moves closer. */
+let heroViewer = null, heroFrame = 0;
+function heroTick() {
+  heroFrame = 0;
+  if (!heroViewer || !heroViewer.setScroll) return;
+  const panel = app.querySelector('.hero-panel');
+  if (!panel) return;
+  const r = panel.getBoundingClientRect();
+  heroViewer.setScroll(Math.max(0, Math.min(1, -r.top / (r.height * 0.85))));
+}
+window.addEventListener('scroll', () => { if (heroViewer && !heroFrame) heroFrame = requestAnimationFrame(heroTick); }, { passive: true });
+
 /* ---------- router ---------- */
 function route() {
+  heroViewer = null;
   viewers.forEach((v) => v.dispose());
   viewers = [];
   if (!lb.hidden) closeLb();
@@ -547,5 +581,13 @@ function route() {
   else if (id === 'contact') requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView());
   else window.scrollTo({ top: 0, behavior: 'instant' });
 }
-window.addEventListener('hashchange', route);
+// Pages fade and lift into place when you move between them.
+window.addEventListener('hashchange', () => {
+  if (calm) return route();
+  if (document.startViewTransition) return document.startViewTransition(route);
+  route();
+  app.classList.remove('fade-in');
+  void app.offsetWidth;
+  app.classList.add('fade-in');
+});
 route();
