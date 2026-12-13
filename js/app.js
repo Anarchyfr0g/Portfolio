@@ -65,7 +65,7 @@ function card(p, size = '') {
     <div class="frame"><img src="${esc(path(p, p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1200" height="1500" data-px-img>
       <span class="big-num" aria-hidden="true">${num(p)}</span>
       <span class="chip">${esc(p.category)}</span>
-      <div class="meta"><h3>${esc(p.title)}</h3><div class="cat">${esc(p.category)} · ${esc(p.year)}</div><span class="go">View in 3D ${ARROW}</span></div>
+      <div class="meta"><h3>${esc(p.title)}</h3><div class="cat">${esc(p.year)}</div><span class="go">View in 3D ${ARROW}</span></div>
       <i class="wipe" aria-hidden="true"></i>
     </div>
   </a>`;
@@ -698,7 +698,7 @@ async function playIntro() {
   const faces = ['fr', 'bk', 'rt', 'lf', 'tp', 'bt'].map((f, i) => `<b class="${f}" style="--d:${120 + i * 70}ms"></b>`).join('');
   box.className = 'intro';
   box.innerHTML = `<div class="in-flash"></div><div class="in-rays">${rays}</div>`
-    + `<div class="in-mid"><div class="in-slash"></div>`
+    + `<div class="in-mid">`
     + `<span class="in-ring"></span><span class="in-ring r2"></span><span class="in-ring r3"></span>`
     + `<div class="in-blast"><div class="in-cube">${faces}</div></div><span class="in-core"></span>`
     + `<span class="in-shock"></span><span class="in-shock s2"></span></div>`
