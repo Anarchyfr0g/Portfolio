@@ -666,9 +666,10 @@ if (site.transitionPicker) {
 }
 
 /* ---------- opening intro ----------
-   Plays once per visit on the home page (index.html decides when). No text: a purple core
-   charges while a wireframe cube builds, it blows out with a flash and shockwave, then the
-   shutter opens onto the site and the main model drops in. */
+   Plays once per visit on the home page (index.html decides when). It looks like a 3D
+   modelling viewport: a cube is added, extruded, scaled and has a portal cut into it, with
+   the shortcut keys showing, then the camera flies through the portal, the shutter opens
+   onto the site and the main model drops in. */
 function heroHit(delay = 380) {
   if (calm) return;
   setTimeout(() => {
@@ -692,35 +693,18 @@ async function playIntro() {
   introRunning = true;
   root.classList.add('intro-on');
   root.classList.remove('intro-done');
-  // No words on purpose: a purple core charges up while a wireframe cube builds itself,
-  // then it all blows out with a flash, a shockwave and a burst of streaks.
-  const rays = Array.from({ length: 28 }, (_, i) => `<i style="--a:${(i * 360 / 28 + (Math.random() * 8 - 4)).toFixed(1)}deg;--l:${(0.55 + Math.random() * 0.45).toFixed(2)};--d:${Math.round(Math.random() * 90)}ms"></i>`).join('');
-  const faces = ['fr', 'bk', 'rt', 'lf', 'tp', 'bt'].map((f, i) => `<b class="${f}" style="--d:${120 + i * 70}ms"></b>`).join('');
-  box.className = 'intro';
-  box.innerHTML = `<div class="in-flash"></div><div class="in-rays">${rays}</div>`
-    + `<div class="in-mid">`
-    + `<span class="in-ring"></span><span class="in-ring r2"></span><span class="in-ring r3"></span>`
-    + `<div class="in-blast"><div class="in-cube">${faces}</div></div><span class="in-core"></span>`
-    + `<span class="in-shock"></span><span class="in-shock s2"></span></div>`
-    + `<div class="in-count">000</div><div class="in-skip">Click to skip</div><div class="in-bar"></div>`;
-  const count = box.querySelector('.in-count'), bar = box.querySelector('.in-bar');
-  let skipped = false, t0 = performance.now();
+  box.className = 'intro go';
+  box.innerHTML = '';
+  let skipped = false;
   const skip = () => { skipped = true; };
   box.addEventListener('click', skip);
   window.addEventListener('keydown', skip);
-  const until = async (ms) => { while (!skipped && performance.now() - t0 < ms) await wait(30); };
-  const counter = setInterval(() => {
-    const t = Math.min(1, (performance.now() - t0) / 1700), e = 1 - Math.pow(1 - t, 3);
-    count.textContent = String(Math.round(e * 100)).padStart(3, '0');
-    bar.style.setProperty('--p', e.toFixed(3));
-  }, 30);
-  requestAnimationFrame(() => box.classList.add('go'));
-  const boomAt = 1300;
-  await until(boomAt);
-  if (!skipped) box.classList.add('boom');
-  await until(boomAt + 950);
-  clearInterval(counter);
-  count.textContent = '100'; bar.style.setProperty('--p', '1');
+  // The intro is a little 3D modelling scene (js/intro.js). If it can't load or the
+  // device has no WebGL, the site just opens.
+  try {
+    const mod = await Promise.race([import('./intro.js'), wait(4000).then(() => null)]);
+    if (mod && !skipped) await mod.playModelIntro(box, () => skipped);
+  } catch (e) { /* no WebGL: carry on to the site */ }
   box.classList.add('out');
   await wait(260);
   veil.className = 'veil shutter in';

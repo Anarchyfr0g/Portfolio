@@ -176,7 +176,7 @@ The featured projects are laid out as a mix of big and small cards: the first on
 
 ## Opening intro
 
-The first time someone opens the home page in a visit, a purple core charges up while a wireframe cube builds itself in the middle of the screen. Then it all blows out with a flash, a screen shake, a shockwave and a burst of streaks, and the shutter opens onto the site as the main model drops in with a second shockwave. There is no text in it. Clicking or pressing any key skips it. It plays once per visit and never for visitors whose device asks for reduced motion. To replay it while you test, add `introReplay: true` to `site` and a button shows in the bottom corner; take that line out before you publish.
+The first time someone opens the home page in a visit, it plays as a 3D modelling viewport in the style of Blender: a cube gets added, extruded and scaled, a doorway is inset and pushed into its front, and the shortcut keys pop up as each step happens. Then the camera frames the glowing doorway and flies through it into the site. Clicking or pressing any key skips it. If a device can't show 3D, it goes straight to the site. It plays once per visit and never for visitors whose device asks for reduced motion. The intro's code is in `js/intro.js`. To replay it while you test, add `introReplay: true` to `site` and a button shows in the bottom corner; take that line out before you publish.
 
 ## Grain
 

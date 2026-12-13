@@ -581,11 +581,11 @@ html { scrollbar-color: var(--purple) #0b0b0d; }
 ::-webkit-scrollbar-thumb:hover { background: #b083ff; }
 
 /* ---------- Opening intro ----------
-   Plays once per visit on the home page, with no text: a purple core charges up while a
-   wireframe cube builds itself, then it blows out (flash, shake, shockwave, streaks), the
-   shutter opens onto the site and the main model drops in. Click or press a key to skip. */
+   Plays once per visit on the home page. It looks like a 3D modelling viewport where a cube is
+   modelled into a portal (js/intro.js draws it), then the camera flies through, the shutter
+   opens onto the site and the main model drops in. Click or press a key to skip. */
 .intro { display: none; }
-.intro-on .intro { display: grid; place-items: center; position: fixed; inset: 0; z-index: 170; background: #040405; overflow: hidden; cursor: pointer; }
+.intro-on .intro { display: grid; place-items: center; position: fixed; inset: 0; z-index: 170; background: #131316; overflow: hidden; cursor: pointer; }
 .intro-on body { overflow: hidden; }
 .intro-on .top { opacity: 0; }
 .intro-on #app * { animation-play-state: paused !important; }
@@ -593,57 +593,46 @@ html { scrollbar-color: var(--purple) #0b0b0d; }
 .intro-done .top { animation: top-in .8s var(--ease) .1s both; }
 @keyframes top-in { from { opacity: 0; transform: translateY(-14px); } }
 
-.in-mid { position: relative; width: 100vw; height: 100vh; height: 100dvh; perspective: 900px; --s: clamp(96px, 15vw, 190px); }
-.in-mid > * { position: absolute; left: 50%; top: 50%; translate: -50% -50%; }
-/* the core: a small purple point that swells as it charges */
-.in-core { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--purple), 0 0 40px 12px rgba(155, 92, 255, .75), 0 0 120px 40px rgba(155, 92, 255, .35); transform: scale(0); }
-.intro.go .in-core { animation: core 1.3s cubic-bezier(.5, 0, .9, .4) both; }
-@keyframes core { 0% { transform: scale(0); } 18% { transform: scale(1); } 80% { transform: scale(1.5); } 92% { transform: scale(.7); } 100% { transform: scale(2.4); } }
-.intro.boom .in-core { animation: core-pop .35s ease-out both; }
-@keyframes core-pop { from { transform: scale(2.4); opacity: 1; } to { transform: scale(9); opacity: 0; } }
-/* rings that pull inward toward the core while it charges */
-.in-ring { width: min(78vmin, 700px); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(155, 92, 255, .7); box-shadow: 0 0 30px rgba(155, 92, 255, .25), inset 0 0 30px rgba(155, 92, 255, .15); opacity: 0; }
-.intro.go .in-ring { animation: ring-in 1.05s cubic-bezier(.6, 0, .9, .6) infinite; }
-.intro.go .in-ring.r2 { animation-delay: .35s; }
-.intro.go .in-ring.r3 { animation-delay: .7s; }
-@keyframes ring-in { 0% { transform: scale(1.5); opacity: 0; } 30% { opacity: .9; } 100% { transform: scale(.04); opacity: 0; } }
-.intro.boom .in-ring { animation: none; opacity: 0; }
-/* a wireframe cube whose faces fly in and lock together, spinning */
-.in-blast { width: var(--s); height: var(--s); transform-style: preserve-3d; }
-.in-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-26deg) rotateY(38deg); }
-.intro.go .in-cube { animation: spin 2.6s linear infinite; }
-@keyframes spin { from { transform: rotateX(-26deg) rotateY(38deg); } to { transform: rotateX(-26deg) rotateY(398deg); } }
-.in-cube b { position: absolute; inset: 0; border: 1.5px solid #b98cff; background: rgba(155, 92, 255, .06); box-shadow: 0 0 16px rgba(155, 92, 255, .6); opacity: 0; transform: var(--r) translateZ(calc(var(--s) / 2)); }
-.in-cube .fr { --r: rotateY(0deg); }
-.in-cube .bk { --r: rotateY(180deg); }
-.in-cube .rt { --r: rotateY(90deg); }
-.in-cube .lf { --r: rotateY(-90deg); }
-.in-cube .tp { --r: rotateX(90deg); }
-.in-cube .bt { --r: rotateX(-90deg); }
-.intro.go .in-cube b { animation: face-in .5s cubic-bezier(.2, 1.4, .4, 1) var(--d) both; }
-@keyframes face-in { from { opacity: 0; transform: var(--r) translateZ(calc(var(--s) * 3)); } to { opacity: 1; transform: var(--r) translateZ(calc(var(--s) / 2)); } }
-/* the blow-out: the cube rushes at you and the screen kicks */
-.intro.boom .in-blast { animation: blast .75s cubic-bezier(.5, 0, .2, 1) both; }
-@keyframes blast { 0% { transform: scale(1); } 18% { transform: scale(.78); } 100% { transform: scale(7); opacity: 0; } }
-.in-shock { width: calc(var(--s) * 1.4); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--purple); box-shadow: 0 0 50px rgba(155, 92, 255, .7), inset 0 0 50px rgba(155, 92, 255, .4); opacity: 0; }
-.in-shock.s2 { border-width: 1px; }
-.intro.boom .in-shock { animation: in-shock .9s cubic-bezier(.1, .7, .3, 1) both; }
-.intro.boom .in-shock.s2 { animation-delay: .1s; }
-@keyframes in-shock { from { transform: scale(.2); opacity: 1; } to { transform: scale(7); opacity: 0; } }
-/* streaks bursting out from the centre */
-.in-rays { position: absolute; inset: 0; pointer-events: none; }
-.in-rays i { position: absolute; left: 50%; top: 50%; width: 70vmax; height: 2px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, var(--purple) 30%, #fff 70%, transparent); transform: rotate(var(--a)) translateX(4vmin) scaleX(0); opacity: 0; }
-.in-rays i:nth-child(3n) { height: 1px; }
-.intro.boom .in-rays i { animation: ray .7s cubic-bezier(.15, .8, .3, 1) var(--d) both; }
-@keyframes ray { 0% { transform: rotate(var(--a)) translateX(4vmin) scaleX(0); opacity: 1; } 60% { opacity: .9; } 100% { transform: rotate(var(--a)) translateX(calc(30vmax * var(--l))) scaleX(var(--l)); opacity: 0; } }
-.in-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #fff, rgba(155, 92, 255, .75) 18%, rgba(155, 92, 255, .1) 50%, transparent 72%); }
-.intro.boom .in-flash { animation: flash .6s ease-out both; }
-@keyframes flash { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
-.intro.boom .in-mid { animation: shake .45s linear both; }
-@keyframes shake { 0%, 100% { translate: 0 0; rotate: 0deg; } 12% { translate: -14px 8px; rotate: -.8deg; } 26% { translate: 12px -9px; rotate: .7deg; } 42% { translate: -8px -5px; } 58% { translate: 7px 6px; rotate: -.4deg; } 78% { translate: -3px 2px; } }
-.intro.out .in-mid { animation: mid-out .32s cubic-bezier(.7, 0, .9, .5) both; }
-@keyframes mid-out { to { opacity: 0; transform: scale(1.2); filter: blur(10px); } }
-.in-count { position: absolute; left: var(--gut); bottom: 26px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.intro .vp { position: absolute; inset: 0; font: 500 12px/1 var(--sans); color: #b7b7bf; }
+.vp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.vp::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(0, 0, 0, .55)); }
+/* a slim editor header along the top */
+.vp-top { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 34px; display: flex; align-items: center; gap: 4px; padding: 0 12px; background: rgba(24, 24, 28, .92); border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.vp-mode { padding: 6px 10px; border-radius: 6px; background: rgba(255, 255, 255, .06); color: var(--ink); margin-right: 8px; transition: background .2s, color .2s; }
+.vp-mode.edit { background: rgba(155, 92, 255, .28); color: #fff; }
+.vp-menu { padding: 6px 8px; color: #9a9aa4; }
+.vp-shade { margin-left: auto; display: flex; gap: 4px; }
+.vp-shade i { width: 20px; height: 20px; border-radius: 5px; background: rgba(255, 255, 255, .06); }
+.vp-shade i.on { background: var(--purple); }
+.vp-info { position: absolute; z-index: 2; left: 64px; top: 50px; line-height: 1.5; color: #d4d4da; }
+.vp-sel { color: #9a9aa4; }
+.vp-gizmo { position: absolute; z-index: 2; right: 18px; top: 48px; width: 84px; height: 84px; overflow: visible; }
+.vp-gizmo .g-bg { fill: rgba(255, 255, 255, .04); }
+.vp-gizmo text { font: 700 9px/1 var(--sans); fill: #0b0b0d; text-anchor: middle; }
+.vp-tools { position: absolute; z-index: 2; left: 12px; top: 50px; display: grid; gap: 4px; padding: 4px; border-radius: 8px; background: rgba(24, 24, 28, .85); }
+.vp-tools i { width: 26px; height: 26px; border-radius: 5px; background: rgba(255, 255, 255, .05); }
+.vp-tools i:first-child { background: rgba(155, 92, 255, .4); }
+.vp-stats { position: absolute; z-index: 2; left: 64px; bottom: 26px; color: #8a8a94; font-variant-numeric: tabular-nums; }
+/* the shortcut keys, as they are pressed */
+.vp-keys { position: absolute; z-index: 2; left: 50%; bottom: 64px; translate: -50% 0; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vp-key { display: flex; align-items: center; gap: 6px; white-space: nowrap; animation: key-in .32s cubic-bezier(.2, 1.4, .4, 1) both; }
+.vp-key:not(:last-child) { opacity: .28; transform: scale(.86); transition: opacity .3s, transform .3s; }
+.vp-key kbd { min-width: 38px; padding: 9px 12px; border-radius: 8px; font: 700 16px/1 var(--sans); text-align: center; color: #fff; background: #1d1d22; border: 1px solid rgba(255, 255, 255, .14); border-bottom-width: 3px; box-shadow: 0 0 24px rgba(155, 92, 255, .35); }
+.vp-key:last-child kbd { border-color: var(--purple); }
+.vp-key b { color: #77777f; font-weight: 500; }
+.vp-key span { margin-left: 8px; font-size: 14px; color: #e7e7ec; }
+@keyframes key-in { from { opacity: 0; transform: translateY(14px) scale(.8); } }
+.vp-flash { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #fff, var(--purple) 45%, #2a1650); }
+.intro.out .vp { animation: vp-out .3s ease-in both; }
+@keyframes vp-out { to { opacity: 0; } }
+@media (max-width: 700px) {
+  .vp-menu, .vp-tools { display: none; }
+  .vp-info { left: 14px; }
+  .vp-stats { left: 14px; bottom: 52px; }
+  .vp-gizmo { width: 66px; height: 66px; right: 12px; }
+  .vp-keys { bottom: 96px; }
+  .vp-key kbd { font-size: 14px; padding: 8px 10px; }
+}
 .in-skip { position: absolute; right: var(--gut); bottom: 26px; font-size: 13px; color: var(--ink-3); }
 .in-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--purple); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; box-shadow: 0 0 18px rgba(155, 92, 255, .8); }
 
