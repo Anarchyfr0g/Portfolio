@@ -25,6 +25,12 @@ const getViewer = () => (loadViewerModule ||= import('./viewer.js'));
 /* ---------- shared bits ---------- */
 document.querySelectorAll('[data-site=name]').forEach((el) => (el.textContent = site.name));
 document.querySelectorAll('[data-site=artstation]').forEach((el) => (el.href = site.artstation));
+// the "open to work" line under your name in the header
+document.querySelectorAll('[data-site=badge]').forEach((el) => {
+  if (!site.badge) { el.remove(); return; }
+  el.querySelector('.ms-long').textContent = site.badge;
+  el.querySelector('.ms-short').textContent = site.badgeShort || site.badge;
+});
 if (!drawings.length) document.querySelectorAll('[href="#sketchbook"]').forEach((a) => a.remove());
 document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
 document.querySelector('[data-top]').addEventListener('click', () => window.scrollTo({ top: 0 }));
@@ -96,7 +102,6 @@ function home() {
   const hero = byId[site.heroProject] || work[0];
   const featured = work.filter((p) => p.featured);
   const rest = work.filter((p) => !p.featured);
-  const focus = site.focus || [];
   return `
   <section class="hero">
     <div class="hero-panel">
@@ -104,7 +109,6 @@ function home() {
       <div class="hero-glow g2" data-px="0.22" data-mouse="18" aria-hidden="true"></div>
       <div class="hero-grid">
         <div class="hero-text" data-px="0.14">
-          ${site.badge ? `<span class="badge reveal"><i></i>${esc(site.badge)}</span>` : ''}
           <h1 class="split" aria-label="${esc(site.headline || site.title)}"><span aria-hidden="true">${split(site.headline || site.title)}</span></h1>
           <p class="lede reveal">${esc(site.intro)}</p>
           <div class="hero-actions reveal">
@@ -119,7 +123,6 @@ function home() {
           ${hero ? `<a class="hero-cap" href="#${esc(hero.id)}"><img src="${esc(path(hero, hero.cover))}" alt="" width="34" height="34"><span><strong>${esc(hero.title)}</strong> · view in 3D</span></a>` : ''}
         </div>
       </div>
-      ${focus.length ? `<div class="strip"><p class="reveal">What I make</p><div class="marquee reveal">${[0, 1, 2].map((k) => `<ul${k ? ' aria-hidden="true"' : ''}>${focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>`).join('')}</div></div>` : ''}
     </div>
   </section>
 
@@ -202,7 +205,9 @@ function aboutPage() {
     </div>
     <div>
       <div class="bio reveal">${a.bio.map((t) => `<p>${esc(t)}</p>`).join('')}</div>
-      <h2 class="reveal">Focus</h2>
+      ${(site.focus || []).length ? `<h2 class="reveal">What I make</h2>
+      <ul class="make reveal">${site.focus.map((f) => `<li>${esc(f)}</li>`).join('')}</ul>` : ''}
+      <h2 class="reveal">Skills</h2>
       <ul class="skills reveal">${a.skills.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>
       <h2 class="reveal" id="contact">Contact</h2>
       <dl class="contact reveal">

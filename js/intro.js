@@ -78,8 +78,8 @@ function measure() {
     if (ext && ext.offsetWidth) lines('nav', ext);
     const cbtn = q('.top .btn');
     if (cbtn && cbtn.offsetWidth) add('btn', cbtn);
-    const badge = q('#app .hero .badge');
-    if (badge) add('badge', badge);
+    const status = q('.top .mark-status');
+    if (status && status.offsetWidth) lines('nav', status);
     const h1 = q('#app .hero h1');
     if (h1) lines('h1', h1);
     const lede = q('#app .hero .lede');
@@ -90,7 +90,6 @@ function measure() {
     if (stage) { const r = clip(stage.getBoundingClientRect()); if (r) items.push({ kind: 'sphere', ...r, rad: 0 }); }
     const cap = q('#app .hero-cap');
     if (cap) add('cap', cap);
-    qa('#app .hero .strip p').forEach((p) => lines('strip', p));
   } catch (e) { /* draw what was found */ }
   root.classList.remove('measuring');
   // nothing to copy (another page, or not drawn yet): a simple stand-in layout

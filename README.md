@@ -117,8 +117,8 @@ Also at the top of `js/projects.js`:
 
 - `name`: shown top left and in the footer
 - `headline`: the big line on the home page; `intro` is the paragraph under it
-- `badge`: the small rounded pill above the headline (set it to `""` to hide it)
-- `focus`: the row of words under the hero ("What I make")
+- `badge`: the line with a green dot under your name at the top left (set it to `""` to hide it); `badgeShort` is the shorter version shown on phones
+- `focus`: the "What I make" list on the About page
 - `title`: used for search engines and browser tabs
 - `artstation`: your ArtStation link (used in the header, footer and home page)
 - `about.bio`: each `"..."` is one paragraph
@@ -168,7 +168,7 @@ then open `http://localhost:8000` in your browser. (Or just push to GitHub and c
 
 ## Motion
 
-Headlines slide in word by word, the hero glows drift, the "What I make" words scroll in a loop, project cards open up one after another as you scroll to them and tilt toward the mouse, hovering a card lights it purple and sweeps a bar along its bottom, models turn in as they load, and a thin line under the header shows how far down the page you are. The home page model turns and moves closer as you scroll past it, and pages fade into each other when you click between them. All of it switches off for anyone whose device asks for reduced motion.
+Headlines slide in word by word, the hero glows drift, project cards open up one after another as you scroll to them and tilt toward the mouse, hovering a card lights it purple and sweeps a bar along its bottom, models turn in as they load, and a thin line under the header shows how far down the page you are. The home page model turns and moves closer as you scroll past it, and pages fade into each other when you click between them. All of it switches off for anyone whose device asks for reduced motion.
 
 ## Home page cards
 

@@ -13,10 +13,10 @@ const seg = (t, a, b) => clamp01((t - a) / (b - a));
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 // a hand-drawn line: it wobbles a little and runs past its ends, like a quick pencil stroke
-function line(x1, y1, x2, y2, wob = 1.4) {
+function line(x1, y1, x2, y2, wob = 1.4, overMax = 12) {
   const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
-  const over = Math.min(12, len * 0.06);
-  const a = rnd(0.2, over), b = rnd(0.2, over);
+  const over = Math.min(overMax, len * 0.06);
+  const a = over ? rnd(0, over) : 0, b = over ? rnd(0, over) : 0;
   const sx = x1 - ux * a, sy = y1 - uy * a, L = len + a + b;
   const n = Math.max(2, Math.round(L / 10)), ph1 = rnd(0, 6.28), ph2 = rnd(0, 6.28), f1 = rnd(1, 2.2), f2 = rnd(3, 5);
   const pts = [];
@@ -25,6 +25,27 @@ function line(x1, y1, x2, y2, wob = 1.4) {
     pts.push([sx + ux * L * k - uy * d, sy + uy * L * k + ux * d]);
   }
   return pts;
+}
+// a card's outline: one closed stroke around a rounded rectangle, with only a slight wobble,
+// so the corners meet cleanly and nothing runs into the next card
+function card(b, r) {
+  const { l, t, w, h } = b, R = Math.max(0, Math.min(r, w / 2, h / 2)), pts = [];
+  const ph = rnd(0, 6.28), f = rnd(2, 3.5);
+  const corners = [[l + w - R, t + R, -Math.PI / 2], [l + w - R, t + h - R, 0], [l + R, t + h - R, Math.PI / 2], [l + R, t + R, Math.PI]];
+  const edges = [[l + R, t, l + w - R, t], [l + w, t + R, l + w, t + h - R], [l + w - R, t + h, l + R, t + h], [l, t + h - R, l, t + R]];
+  for (let e = 0; e < 4; e++) {
+    const [x1, y1, x2, y2] = edges[e], len = Math.hypot(x2 - x1, y2 - y1), n = Math.max(2, Math.round(len / 12));
+    for (let i = 0; i < n; i++) pts.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]);
+    const [cx, cy, a0] = corners[e], m = Math.max(2, Math.round(R / 2));
+    for (let i = 0; i < m; i++) { const a = a0 + (Math.PI / 2) * i / m; pts.push([cx + Math.cos(a) * R, cy + Math.sin(a) * R]); }
+  }
+  pts.push([...pts[0]]);
+  // a gentle wobble across the edge, the same at the start and the end so the loop closes
+  return pts.map(([x, y], i) => {
+    const k = i / (pts.length - 1), d = Math.sin(k * f * 2 * Math.PI + ph) * 0.6 * Math.sin(k * Math.PI);
+    const cxm = l + w / 2, cym = t + h / 2, ox = x - cxm, oy = y - cym, L = Math.hypot(ox, oy) || 1;
+    return [x + ox / L * d, y + oy / L * d];
+  });
 }
 // a scribbled line of "handwriting" standing in for a line of text
 function scribble(x, y, w, h) {
@@ -76,7 +97,7 @@ function measure(top) {
     app.querySelectorAll('.sketch').forEach((fig) => {
       const shot = fig.querySelector('.shot');
       const r = shot && shot.getBoundingClientRect();
-      if (r && vis(r)) out.boxes.push(rel(r));
+      if (r && vis(r)) out.boxes.push({ ...rel(r), r: parseFloat(getComputedStyle(shot).borderTopLeftRadius) || 0 });
       fig.querySelectorAll('figcaption span, figcaption small').forEach((c) => out.lines.push(...textRows(c)));
     });
   } catch (e) { /* draw what was found */ }
@@ -108,11 +129,6 @@ export async function drawIn(veil, skipped) {
   const strokes = [];
   let clock = 60;
   const add = (pts, dur, opt = {}) => { strokes.push({ pts, at: clock, dur, w: opt.w ?? 1.6, c: opt.c ?? INK, clip: opt.clip }); clock += opt.gap ?? dur * 0.85; };
-  const rect = (b, dur, opt = {}) => {
-    const { l, t, w, h } = b, q = dur / 4, g = { ...opt, gap: q * 0.8 };
-    add(line(l, t, l + w, t), q, g); add(line(l + w, t, l + w, t + h), q, g);
-    add(line(l + w, t + h, l, t + h), q, g); add(line(l, t + h, l, t), q, g);
-  };
 
   if (M.label) add(scribble(M.label.l, M.label.t, M.label.w, M.label.h), 140, { w: 1.2, c: SOFT });
   let titleAt = 0, titleDur = 0;
@@ -120,23 +136,26 @@ export async function drawIn(veil, skipped) {
     titleAt = clock; titleDur = 420;
     clock += 300;
     // a quick purple underline under the lettering
-    add(line(M.title.l, M.title.t + M.title.h + 6, M.title.l + M.title.w, M.title.t + M.title.h + 4, 1.8), 220, { w: 2.2, c: PURPLE, gap: 120 });
+    add(line(M.title.l + 2, M.title.t + M.title.h + 6, M.title.l + M.title.w - 2, M.title.t + M.title.h + 5, 0.9, 0), 220, { w: 2.2, c: PURPLE, gap: 120 });
   }
   for (const r of M.lines.slice(0, 6)) add(scribble(r.l, r.t, r.w, r.h), Math.min(220, 60 + r.w * 0.35), { w: 1.1, c: SOFT, gap: 50 });
   clock = Math.max(clock, 520);
   M.boxes.forEach((b, i) => {
     const start = clock;
-    rect(b, 300);
-    // shading: quick diagonal hatching inside each picture, in a couple of tones
-    const step = 11, n = Math.ceil((b.w + b.h) / step);
+    const o = { l: b.l + 1.5, t: b.t + 1.5, w: b.w - 3, h: b.h - 3 };
+    strokes.push({ pts: card(o, b.r), at: start, dur: 320, w: 1.5, c: INK });
+    // shading: even diagonal hatching that stays inside the outline, never touching it
+    const pad = 7, inner = { l: o.l + pad, t: o.t + pad, w: o.w - pad * 2, h: o.h - pad * 2, r: Math.max(0, b.r - pad) };
+    const step = 12, n = Math.ceil((inner.w + inner.h) / step);
     let k = 0;
-    for (let d = step / 2; d < b.w + b.h; d += step, k++) {
-      const x1 = b.l + Math.min(d, b.w), y1 = b.t + Math.max(0, d - b.w);
-      const x2 = b.l + Math.max(0, d - b.h), y2 = b.t + Math.min(d, b.h);
-      strokes.push({ pts: line(x1, y1, x2, y2, 0.8), at: start + 240 + (k / n) * 260, dur: 70, w: 0.9, c: k % 3 ? SOFT : 'rgba(232,229,220,.55)', clip: b });
+    for (let d = step / 2; d < inner.w + inner.h; d += step, k++) {
+      const x1 = inner.l + Math.min(d, inner.w), y1 = inner.t + Math.max(0, d - inner.w);
+      const x2 = inner.l + Math.max(0, d - inner.h), y2 = inner.t + Math.min(d, inner.h);
+      if (Math.hypot(x2 - x1, y2 - y1) < 14) continue; // corner stubs read as dots, so leave them out
+      strokes.push({ pts: line(x1, y1, x2, y2, 0.5, 0), at: start + 260 + (k / n) * 260, dur: 70, w: 0.9, c: k % 3 ? SOFT : 'rgba(232,229,220,.55)', clip: inner });
     }
     clock = start + 150;
-    if (i === M.boxes.length - 1) clock = start + 560;
+    if (i === M.boxes.length - 1) clock = start + 580;
   });
   const END = Math.max(clock, 900) + 120;
 
@@ -149,7 +168,7 @@ export async function drawIn(veil, skipped) {
       const p = seg(t, s.at, s.at + s.dur);
       if (p <= 0) continue;
       const n = (s.pts.length - 1) * p, whole = Math.floor(n);
-      if (s.clip) { ctx.save(); ctx.beginPath(); ctx.rect(s.clip.l, s.clip.t, s.clip.w, s.clip.h); ctx.clip(); }
+      if (s.clip) { ctx.save(); ctx.beginPath(); if (ctx.roundRect && s.clip.r) ctx.roundRect(s.clip.l, s.clip.t, s.clip.w, s.clip.h, s.clip.r); else ctx.rect(s.clip.l, s.clip.t, s.clip.w, s.clip.h); ctx.clip(); }
       ctx.strokeStyle = s.c;
       ctx.lineWidth = s.w;
       ctx.beginPath();
@@ -179,8 +198,6 @@ export async function drawIn(veil, skipped) {
       ctx.lineWidth = 1.2;
       ctx.strokeStyle = INK;
       ctx.strokeText(T.text, T.l, T.t + asc);
-      ctx.strokeStyle = SOFT;
-      ctx.strokeText(T.text, T.l + 1.4, T.t + asc + 0.8);
       ctx.restore();
       if (p < 1) tip = [T.l + T.w * p, T.t + T.h * 0.55];
     }
