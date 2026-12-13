@@ -60,11 +60,31 @@ const ICON = {
   full: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',
 };
 
-function card(p) {
-  return `<a class="card reveal" href="#${esc(p.id)}">
-    <div class="frame"><img src="${esc(path(p, p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1200" height="1500" data-px-img></div>
-    <div class="meta"><div><h3>${esc(p.title)}</h3><div class="cat">${esc(p.category)} · ${esc(p.year)}</div></div><span class="num">${num(p)}</span></div>
+function card(p, size = '') {
+  return `<a class="card reveal${size ? ' ' + size : ''}" href="#${esc(p.id)}">
+    <div class="frame"><img src="${esc(path(p, p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1200" height="1500" data-px-img>
+      <span class="big-num" aria-hidden="true">${num(p)}</span>
+      <span class="chip">${esc(p.category)}</span>
+      <div class="meta"><h3>${esc(p.title)}</h3><div class="cat">${esc(p.category)} · ${esc(p.year)}</div><span class="go">View in 3D ${ARROW}</span></div>
+      <i class="wipe" aria-hidden="true"></i>
+    </div>
   </a>`;
+}
+/* Lays cards out as a bento: the first one big, the rest in rows that always fill the width. */
+function bento(list) {
+  const out = [];
+  list.forEach((p, i) => {
+    let size = 'sm';
+    if (list.length === 1) size = 'full';
+    else if (i === 0) size = 'xl';
+    else if (list.length === 2) size = 'tall';
+    else if (i > 2) {
+      const left = list.length - 3, k = i - 3, tail = left % 3;
+      if (k >= left - tail) size = tail === 1 ? 'full' : 'half';
+    }
+    out.push(card(p, size));
+  });
+  return `<div class="bento">${out.join('')}</div>`;
 }
 
 function linkBtn(p) {
@@ -105,11 +125,11 @@ function home() {
 
   <section class="band" id="selected">
     <div class="wrap">
-      <div class="band-head">
+      <div class="band-head" data-word="Work">
         <div><span class="label reveal">Portfolio</span><h2 class="reveal">Selected work</h2></div>
         <p class="muted reveal">Every piece opens in a 3D viewer you can turn, zoom and switch to wireframe to check the topology.</p>
       </div>
-      <div class="grid">${featured.map(card).join('')}</div>
+      ${bento(featured)}
       ${rest.length ? `<div class="list">${rest.map((p) => `<a href="#${esc(p.id)}"><span class="num">${num(p)}</span><span class="t">${esc(p.title)}</span><span class="c">${esc(p.category)} · ${esc(p.year)}</span></a>`).join('')}</div>` : ''}
     </div>
   </section>
@@ -117,11 +137,11 @@ function home() {
   ${games.length ? `
   <section class="band">
     <div class="wrap">
-      <div class="band-head">
+      <div class="band-head" data-word="Games">
         <div><span class="label reveal">Roblox</span><h2 class="reveal">Game work</h2></div>
         <p class="muted reveal">Art and worlds made for Roblox projects. <a class="tlink" href="#games" style="min-height:0;padding:0">All game work ${CHEV}</a></p>
       </div>
-      <div class="grid">${games.filter((p) => p.featured).slice(0, 3).map(card).join('')}</div>
+      ${bento(games.filter((p) => p.featured).slice(0, 3))}
     </div>
   </section>` : ''}`;
 }
@@ -646,8 +666,9 @@ if (site.transitionPicker) {
 }
 
 /* ---------- opening intro ----------
-   Plays once per visit on the home page (index.html decides when). The name slams in,
-   a purple flash hits, then the shutter opens onto the site and the main model drops in. */
+   Plays once per visit on the home page (index.html decides when). No text: a purple core
+   charges while a wireframe cube builds, it blows out with a flash and shockwave, then the
+   shutter opens onto the site and the main model drops in. */
 function heroHit(delay = 380) {
   if (calm) return;
   setTimeout(() => {
@@ -671,15 +692,16 @@ async function playIntro() {
   introRunning = true;
   root.classList.add('intro-on');
   root.classList.remove('intro-done');
-  const parts = site.name.trim().split(/\s+/);
-  const first = parts.shift() || '', last = parts.join(' ');
-  let k = 0;
-  const letters = (w) => [...w].map((ch) => `<i style="--d:${(150 + 55 * k++)}ms">${ch === ' ' ? '&nbsp;' : esc(ch)}</i>`).join('');
-  const role = (site.title || '').split('·')[0].trim();
+  // No words on purpose: a purple core charges up while a wireframe cube builds itself,
+  // then it all blows out with a flash, a shockwave and a burst of streaks.
+  const rays = Array.from({ length: 28 }, (_, i) => `<i style="--a:${(i * 360 / 28 + (Math.random() * 8 - 4)).toFixed(1)}deg;--l:${(0.55 + Math.random() * 0.45).toFixed(2)};--d:${Math.round(Math.random() * 90)}ms"></i>`).join('');
+  const faces = ['fr', 'bk', 'rt', 'lf', 'tp', 'bt'].map((f, i) => `<b class="${f}" style="--d:${120 + i * 70}ms"></b>`).join('');
   box.className = 'intro';
-  box.innerHTML = `<div class="in-flash"></div><div class="in-mid"><div class="in-slash"></div>`
-    + `<p class="in-name"><span>${letters(first)}</span>${last ? `<span class="last">${(k += 1, letters(last))}</span>` : ''}</p>`
-    + `${role ? `<div class="in-role">${esc(role)}</div>` : ''}</div>`
+  box.innerHTML = `<div class="in-flash"></div><div class="in-rays">${rays}</div>`
+    + `<div class="in-mid"><div class="in-slash"></div>`
+    + `<span class="in-ring"></span><span class="in-ring r2"></span><span class="in-ring r3"></span>`
+    + `<div class="in-blast"><div class="in-cube">${faces}</div></div><span class="in-core"></span>`
+    + `<span class="in-shock"></span><span class="in-shock s2"></span></div>`
     + `<div class="in-count">000</div><div class="in-skip">Click to skip</div><div class="in-bar"></div>`;
   const count = box.querySelector('.in-count'), bar = box.querySelector('.in-bar');
   let skipped = false, t0 = performance.now();
@@ -693,10 +715,10 @@ async function playIntro() {
     bar.style.setProperty('--p', e.toFixed(3));
   }, 30);
   requestAnimationFrame(() => box.classList.add('go'));
-  const boomAt = 150 + 55 * k + 380;
+  const boomAt = 1300;
   await until(boomAt);
   if (!skipped) box.classList.add('boom');
-  await until(boomAt + 1050);
+  await until(boomAt + 950);
   clearInterval(counter);
   count.textContent = '100'; bar.style.setProperty('--p', '1');
   box.classList.add('out');

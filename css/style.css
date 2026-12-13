@@ -220,21 +220,64 @@ h3 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3
 .band-head p { margin: 0; max-width: 28em; }
 .band-head .label { display: block; margin-bottom: 14px; }
 
-/* ---------- Project grid ---------- */
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 2.4vw, 34px) clamp(14px, 1.8vw, 24px); }
-.grid .card:nth-child(3n+2) { margin-top: clamp(0px, 5vw, 72px); }
-@media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid .card:nth-child(3n+2) { margin-top: 0; } .grid .card:nth-child(2n) { margin-top: 48px; } }
-@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .grid .card:nth-child(2n) { margin-top: 0; } }
-.card { display: block; }
-.card .frame { position: relative; overflow: hidden; aspect-ratio: 4 / 5; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .7s var(--ease); }
+/* ---------- Project grid ----------
+   A bento: the first project is big, the rest fill rows of two or three so every row is full.
+   Each card carries its number, its type, and the title over the picture. */
+.band-head[data-word] { position: relative; isolation: isolate; }
+.band-head[data-word]::before { content: attr(data-word); position: absolute; left: -.05em; bottom: -.18em; z-index: -1; font-size: clamp(90px, 17vw, 250px); font-weight: 800; line-height: 1; letter-spacing: -.05em; text-transform: uppercase; color: transparent; -webkit-text-stroke: 1px rgba(155, 92, 255, .32); pointer-events: none; white-space: nowrap; }
+.bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: clamp(210px, 23vw, 330px); gap: clamp(12px, 1.6vw, 22px); }
+.bento .card { grid-column: span 2; }
+.bento .card.xl { grid-column: span 4; grid-row: span 2; }
+.bento .card.tall { grid-column: span 2; grid-row: span 2; }
+.bento .card.half { grid-column: span 3; }
+.bento .card.full { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: clamp(200px, 42vw, 320px); }
+  .bento .card, .bento .card.half, .bento .card.tall { grid-column: span 1; }
+  .bento .card.xl, .bento .card.full { grid-column: 1 / -1; }
+  .bento .card.xl { grid-row: span 2; }
+}
+@media (max-width: 540px) {
+  .bento { grid-template-columns: 1fr; grid-auto-rows: 300px; }
+  .bento .card, .bento .card.xl, .bento .card.tall, .bento .card.half, .bento .card.full { grid-column: 1; grid-row: span 1; }
+  .bento .card.xl { grid-row: span 1; }
+}
+.card { display: block; height: 100%; }
+.card .frame { position: relative; overflow: hidden; height: 100%; border-radius: var(--r); background: var(--panel); border: 1px solid var(--line); transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .7s var(--ease); }
 /* the image is a bit bigger than its frame and slides inside it as you scroll */
-.card .frame img { width: 100%; height: 100%; object-fit: cover; transform: translate3d(0, var(--px-y, 0px), 0) scale(var(--zoom, 1.14)); transition: --zoom 1s var(--ease), filter .6s; filter: brightness(.88) saturate(.95); will-change: transform; }
-.card:hover .frame img { --zoom: 1.2; filter: brightness(1.04) saturate(1.05); }
-.card .frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0); transition: box-shadow .5s; pointer-events: none; }
-.card:hover .frame::after { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
-.card .meta { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 4px 0; }
-.card .cat { font-size: 14px; color: var(--ink-3); margin-top: 2px; }
-.card .num { flex: none; }
+.card .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: translate3d(0, var(--px-y, 0px), 0) scale(var(--zoom, 1.14)); transition: --zoom 1s var(--ease), filter .6s; filter: brightness(.8) saturate(.9); will-change: transform; }
+.card:hover .frame img { --zoom: 1.22; filter: brightness(1) saturate(1.08); }
+/* dark fade at the bottom so the title reads over any picture */
+.card .frame::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(5, 5, 5, .35) 0%, transparent 28%, transparent 48%, rgba(5, 5, 5, .9) 100%); pointer-events: none; }
+.card .frame::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(155, 92, 255, 0); transition: box-shadow .5s; pointer-events: none; }
+.card:hover .frame::after { box-shadow: inset 0 0 0 2px var(--purple), inset 0 0 60px rgba(155, 92, 255, .18); }
+.card .big-num { position: absolute; z-index: 2; left: clamp(14px, 1.6vw, 24px); top: clamp(6px, 1vw, 14px); font-size: clamp(54px, 6.4vw, 104px); font-weight: 800; line-height: 1; letter-spacing: -.06em; color: transparent; -webkit-text-stroke: 1.5px rgba(255, 255, 255, .55); font-variant-numeric: tabular-nums; transition: -webkit-text-stroke-color .4s, color .4s, transform .6s var(--ease); }
+.card.xl .big-num { font-size: clamp(80px, 11vw, 180px); }
+.card:hover .big-num { color: rgba(155, 92, 255, .22); -webkit-text-stroke-color: var(--purple); transform: translateY(4px); }
+.card .chip { position: absolute; z-index: 2; right: clamp(12px, 1.4vw, 20px); top: clamp(12px, 1.4vw, 20px); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: rgba(5, 5, 5, .55); border: 1px solid var(--line-2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.card .meta { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: clamp(16px, 1.8vw, 28px); display: grid; gap: 4px; }
+.card h3 { margin: 0; font-size: clamp(20px, 1.9vw, 28px); line-height: 1.1; letter-spacing: -.025em; text-transform: uppercase; font-weight: 700; }
+.card.xl h3 { font-size: clamp(30px, 3.6vw, 56px); }
+.card.full h3 { font-size: clamp(26px, 3vw, 44px); }
+.card .cat { font-size: 13.5px; color: var(--ink-2); }
+.card .go { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 13.5px; font-weight: 500; color: var(--purple); opacity: 0; transform: translateX(-12px); transition: opacity .4s, transform .5s var(--ease); }
+.card .go svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; }
+.card:hover .go, .card:focus-visible .go { opacity: 1; transform: none; }
+/* a purple bar that sweeps along the bottom on hover */
+.card .wipe { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 4px; background: var(--purple); box-shadow: 0 0 20px rgba(155, 92, 255, .8); transform: scaleX(0); transform-origin: 0 50%; transition: transform .6s var(--ease); }
+.card:hover .wipe { transform: scaleX(1); }
+/* cards open up from the bottom as you scroll to them, one after another */
+.bento .card.reveal { opacity: 1; transform: none; clip-path: inset(100% 0 0 0 round var(--r)); transition: clip-path 1.1s cubic-bezier(.7, 0, .2, 1); }
+.bento .card.reveal.in { clip-path: inset(-40px); }
+@media (hover: none) { .card .go { opacity: 1; transform: none; } }
+.bento .card:nth-child(2) { transition-delay: .1s; }
+.bento .card:nth-child(3) { transition-delay: .2s; }
+.bento .card:nth-child(4) { transition-delay: .08s; }
+.bento .card:nth-child(5) { transition-delay: .16s; }
+.bento .card:nth-child(6) { transition-delay: .24s; }
+.bento .card.reveal .frame img { scale: 1.25; transition: --zoom 1s var(--ease), filter .6s, scale 1.6s var(--ease); }
+.bento .card.reveal.in .frame img { scale: 1; }
+.intro-on .bento .card.reveal.in { clip-path: inset(100% 0 0 0 round var(--r)); }
 @property --zoom { syntax: "<number>"; inherits: true; initial-value: 1.14; }
 
 .list { margin-top: clamp(56px, 7vw, 90px); border-top: 1px solid var(--line); }
@@ -359,6 +402,8 @@ h3 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal { opacity: 1; transform: none; }
+  .bento .card.reveal { clip-path: none; }
+  .card .go { opacity: 1; transform: none; }
   [data-px], [data-mouse] { transform: none; }
 }
 
@@ -535,8 +580,9 @@ html { scrollbar-color: var(--purple) #0b0b0d; }
 ::-webkit-scrollbar-thumb:hover { background: #b083ff; }
 
 /* ---------- Opening intro ----------
-   Plays once per visit on the home page: the name slams in, a purple flash hits,
-   then the shutter opens onto the site and the main model drops in. Click or press a key to skip. */
+   Plays once per visit on the home page, with no text: a purple core charges up while a
+   wireframe cube builds itself, then it blows out (flash, shake, shockwave, streaks), the
+   shutter opens onto the site and the main model drops in. Click or press a key to skip. */
 .intro { display: none; }
 .intro-on .intro { display: grid; place-items: center; position: fixed; inset: 0; z-index: 170; background: #040405; overflow: hidden; cursor: pointer; }
 .intro-on body { overflow: hidden; }
@@ -546,26 +592,59 @@ html { scrollbar-color: var(--purple) #0b0b0d; }
 .intro-done .top { animation: top-in .8s var(--ease) .1s both; }
 @keyframes top-in { from { opacity: 0; transform: translateY(-14px); } }
 
-.in-mid { position: relative; text-align: center; display: grid; justify-items: center; }
-.in-name { margin: 0; font-weight: 700; text-transform: uppercase; line-height: .86; letter-spacing: -.045em; font-size: clamp(64px, 14.5vw, 230px); }
-.in-name span { display: block; white-space: nowrap; }
-.in-name .last { color: transparent; -webkit-text-stroke: clamp(1.5px, .22vw, 3px) var(--purple); }
-.in-name i { display: inline-block; font-style: normal; opacity: 0; }
-.intro.go .in-name i { animation: slam .55s cubic-bezier(.2, 1.5, .35, 1) var(--d) both; }
-@keyframes slam { 0% { opacity: 0; transform: scale(3.2) translateY(-18%); filter: blur(14px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; } }
-.in-role { margin-top: clamp(16px, 2.4vw, 30px); font-size: clamp(12px, 1.3vw, 16px); font-weight: 500; text-transform: uppercase; color: var(--ink-2); letter-spacing: .1em; opacity: 0; }
-.intro.boom .in-role { animation: role-in .9s var(--ease) both; }
-@keyframes role-in { from { opacity: 0; letter-spacing: -.2em; } to { opacity: 1; letter-spacing: .62em; } }
-.in-slash { position: absolute; left: 50%; top: 50%; width: 140vw; height: clamp(46px, 7vw, 110px); background: var(--purple); transform: translate(-50%, -50%) rotate(-7deg) scaleX(0); transform-origin: 0 50%; z-index: -1; opacity: .9; }
-.intro.boom .in-slash { animation: slash .5s cubic-bezier(.7, 0, .2, 1) both; }
-@keyframes slash { 0% { transform: translate(-50%, -50%) rotate(-7deg) scaleX(0); } 55% { transform: translate(-50%, -50%) rotate(-7deg) scaleX(1); opacity: .9; } 100% { transform: translate(-50%, -50%) rotate(-7deg) scaleX(1); opacity: .16; } }
-.in-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, rgba(155, 92, 255, .6), rgba(155, 92, 255, .08) 45%, transparent 70%); }
-.intro.boom .in-flash { animation: flash .7s ease-out both; }
-@keyframes flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
-.intro.boom .in-mid { animation: shake .42s linear both; }
-@keyframes shake { 0%, 100% { transform: none; } 15% { transform: translate(-9px, 5px) rotate(-.6deg); } 30% { transform: translate(8px, -6px) rotate(.5deg); } 45% { transform: translate(-6px, -3px); } 60% { transform: translate(5px, 4px) rotate(-.3deg); } 80% { transform: translate(-2px, 1px); } }
+.in-mid { position: relative; width: 100vw; height: 100vh; display: grid; place-items: center; perspective: 900px; --s: clamp(96px, 15vw, 190px); }
+.in-mid > * { grid-area: 1 / 1; }
+/* the core: a small purple point that swells as it charges */
+.in-core { width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--purple), 0 0 40px 12px rgba(155, 92, 255, .75), 0 0 120px 40px rgba(155, 92, 255, .35); transform: scale(0); }
+.intro.go .in-core { animation: core 1.3s cubic-bezier(.5, 0, .9, .4) both; }
+@keyframes core { 0% { transform: scale(0); } 18% { transform: scale(1); } 80% { transform: scale(1.5); } 92% { transform: scale(.7); } 100% { transform: scale(2.4); } }
+.intro.boom .in-core { animation: core-pop .35s ease-out both; }
+@keyframes core-pop { from { transform: scale(2.4); opacity: 1; } to { transform: scale(9); opacity: 0; } }
+/* rings that pull inward toward the core while it charges */
+.in-ring { width: min(80vmin, 760px); aspect-ratio: 1; border-radius: 50%; border: 1px solid rgba(155, 92, 255, .7); box-shadow: 0 0 30px rgba(155, 92, 255, .25), inset 0 0 30px rgba(155, 92, 255, .15); opacity: 0; }
+.intro.go .in-ring { animation: ring-in 1.05s cubic-bezier(.6, 0, .9, .6) infinite; }
+.intro.go .in-ring.r2 { animation-delay: .35s; }
+.intro.go .in-ring.r3 { animation-delay: .7s; }
+@keyframes ring-in { 0% { transform: scale(1.5); opacity: 0; } 30% { opacity: .9; } 100% { transform: scale(.04); opacity: 0; } }
+.intro.boom .in-ring { animation: none; opacity: 0; }
+/* a wireframe cube whose faces fly in and lock together, spinning */
+.in-blast { width: var(--s); height: var(--s); transform-style: preserve-3d; }
+.in-cube { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-26deg) rotateY(38deg); }
+.intro.go .in-cube { animation: spin 2.6s linear infinite; }
+@keyframes spin { from { transform: rotateX(-26deg) rotateY(38deg); } to { transform: rotateX(-26deg) rotateY(398deg); } }
+.in-cube b { position: absolute; inset: 0; border: 2px solid var(--purple); background: rgba(155, 92, 255, .05); box-shadow: 0 0 18px rgba(155, 92, 255, .55), inset 0 0 22px rgba(155, 92, 255, .3); opacity: 0; transform: var(--r) translateZ(calc(var(--s) / 2)); }
+.in-cube .fr { --r: rotateY(0deg); }
+.in-cube .bk { --r: rotateY(180deg); }
+.in-cube .rt { --r: rotateY(90deg); }
+.in-cube .lf { --r: rotateY(-90deg); }
+.in-cube .tp { --r: rotateX(90deg); }
+.in-cube .bt { --r: rotateX(-90deg); }
+.intro.go .in-cube b { animation: face-in .5s cubic-bezier(.2, 1.4, .4, 1) var(--d) both; }
+@keyframes face-in { from { opacity: 0; transform: var(--r) translateZ(calc(var(--s) * 3)); } to { opacity: 1; transform: var(--r) translateZ(calc(var(--s) / 2)); } }
+/* the blow-out: the cube rushes at you and the screen kicks */
+.intro.boom .in-blast { animation: blast .75s cubic-bezier(.5, 0, .2, 1) both; }
+@keyframes blast { 0% { transform: scale(1); } 18% { transform: scale(.78); } 100% { transform: scale(7); opacity: 0; } }
+.in-slash { width: 150vw; height: clamp(46px, 7vw, 110px); background: var(--purple); transform: rotate(-7deg) scaleX(0); opacity: .9; z-index: -1; }
+.intro.boom .in-slash { animation: slash .55s cubic-bezier(.7, 0, .2, 1) both; }
+@keyframes slash { 0% { transform: rotate(-7deg) scaleX(0); } 50% { transform: rotate(-7deg) scaleX(1); opacity: .9; } 100% { transform: rotate(-7deg) scaleX(1) scaleY(.08); opacity: 0; } }
+.in-shock { width: calc(var(--s) * 1.4); aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--purple); box-shadow: 0 0 50px rgba(155, 92, 255, .7), inset 0 0 50px rgba(155, 92, 255, .4); opacity: 0; }
+.in-shock.s2 { border-width: 1px; }
+.intro.boom .in-shock { animation: in-shock .9s cubic-bezier(.1, .7, .3, 1) both; }
+.intro.boom .in-shock.s2 { animation-delay: .1s; }
+@keyframes in-shock { from { transform: scale(.2); opacity: 1; } to { transform: scale(7); opacity: 0; } }
+/* streaks bursting out from the centre */
+.in-rays { position: absolute; inset: 0; pointer-events: none; }
+.in-rays i { position: absolute; left: 50%; top: 50%; width: 70vmax; height: 2px; transform-origin: 0 50%; background: linear-gradient(90deg, transparent, var(--purple) 30%, #fff 70%, transparent); transform: rotate(var(--a)) translateX(4vmin) scaleX(0); opacity: 0; }
+.in-rays i:nth-child(3n) { height: 1px; }
+.intro.boom .in-rays i { animation: ray .7s cubic-bezier(.15, .8, .3, 1) var(--d) both; }
+@keyframes ray { 0% { transform: rotate(var(--a)) translateX(4vmin) scaleX(0); opacity: 1; } 60% { opacity: .9; } 100% { transform: rotate(var(--a)) translateX(calc(30vmax * var(--l))) scaleX(var(--l)); opacity: 0; } }
+.in-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #fff, rgba(155, 92, 255, .75) 18%, rgba(155, 92, 255, .1) 50%, transparent 72%); }
+.intro.boom .in-flash { animation: flash .6s ease-out both; }
+@keyframes flash { 0% { opacity: 0; } 10% { opacity: 1; } 100% { opacity: 0; } }
+.intro.boom .in-mid { animation: shake .45s linear both; }
+@keyframes shake { 0%, 100% { translate: 0 0; rotate: 0deg; } 12% { translate: -14px 8px; rotate: -.8deg; } 26% { translate: 12px -9px; rotate: .7deg; } 42% { translate: -8px -5px; } 58% { translate: 7px 6px; rotate: -.4deg; } 78% { translate: -3px 2px; } }
 .intro.out .in-mid { animation: mid-out .32s cubic-bezier(.7, 0, .9, .5) both; }
-@keyframes mid-out { to { opacity: 0; transform: scale(1.22); filter: blur(10px); } }
+@keyframes mid-out { to { opacity: 0; transform: scale(1.2); filter: blur(10px); } }
 .in-count { position: absolute; left: var(--gut); bottom: 26px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; letter-spacing: .12em; }
 .in-skip { position: absolute; right: var(--gut); bottom: 26px; font-size: 13px; color: var(--ink-3); }
 .in-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--purple); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; box-shadow: 0 0 18px rgba(155, 92, 255, .8); }

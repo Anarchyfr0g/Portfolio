@@ -50,7 +50,7 @@ Put these in it:
 | File | What it is | Size that looks best |
 |---|---|---|
 | `model.glb` | your model | under 10 MB |
-| `cover.jpg` | thumbnail for the grid | portrait, 1200 × 1500 |
+| `cover.jpg` | picture on the home page cards (cropped to fit, so keep the model near the middle) | portrait, 1200 × 1500 |
 | `render-1.jpg`, `render-2.jpg`, … | finished renders | 1920 × 1080 or bigger |
 | `process-1.jpg`, … | blockout, Blender wireframe (quads), in-engine shots | any |
 
@@ -65,7 +65,7 @@ Open `js/projects.js`. Scroll to `export const projects = [`. Copy one whole blo
     id: "plasma-rifle",                 // short name, used in the link: yoursite/#plasma-rifle
     title: "Plasma Rifle",
     section: "work",                    // "work" = main portfolio, "game" = Game Work (Roblox) page
-    featured: true,                     // true = shows in the big grid on the home page
+    featured: true,                     // true = shows as a card on the home page (the first one is the big card)
     category: "Hard-surface",
     year: "2027",
     folder: "projects/plasma-rifle/",   // the folder from step 2, ending with /
@@ -168,11 +168,15 @@ then open `http://localhost:8000` in your browser. (Or just push to GitHub and c
 
 ## Motion
 
-Headlines slide in word by word, the hero glows drift, the "What I make" words scroll in a loop, cards tilt toward the mouse, models turn in as they load, and a thin line under the header shows how far down the page you are. The home page model turns and moves closer as you scroll past it, and pages fade into each other when you click between them. All of it switches off for anyone whose device asks for reduced motion.
+Headlines slide in word by word, the hero glows drift, the "What I make" words scroll in a loop, project cards open up one after another as you scroll to them and tilt toward the mouse, hovering a card lights it purple and sweeps a bar along its bottom, models turn in as they load, and a thin line under the header shows how far down the page you are. The home page model turns and moves closer as you scroll past it, and pages fade into each other when you click between them. All of it switches off for anyone whose device asks for reduced motion.
+
+## Home page cards
+
+The featured projects are laid out as a mix of big and small cards: the first one in each section is the big card, and the rest fill rows of two or three so every row is full. Each card shows its number, its type and its title over the picture. To change which project is the big card, move its block to the top of its section in `js/projects.js`.
 
 ## Opening intro
 
-The first time someone opens the home page in a visit, your name slams in letter by letter, a purple flash hits, and the shutter opens onto the site as the main model drops in with a shockwave. Clicking or pressing any key skips it. It plays once per visit and never for visitors whose device asks for reduced motion. The name and the "3D Artist" line come from `name` and `title` in `js/projects.js`. To replay it while you test, add `introReplay: true` to `site` and a button shows in the bottom corner; take that line out before you publish.
+The first time someone opens the home page in a visit, a purple core charges up while a wireframe cube builds itself in the middle of the screen. Then it all blows out with a flash, a screen shake, a shockwave and a burst of streaks, and the shutter opens onto the site as the main model drops in with a second shockwave. There is no text in it. Clicking or pressing any key skips it. It plays once per visit and never for visitors whose device asks for reduced motion. To replay it while you test, add `introReplay: true` to `site` and a button shows in the bottom corner; take that line out before you publish.
 
 ## Grain
 
