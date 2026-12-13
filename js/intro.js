@@ -66,7 +66,7 @@ function measure() {
       if (c) items.push({ kind, ...c, rad: Math.min(3, c.h / 2) });
     }
   };
-  root.classList.add('intro-measure');
+  root.classList.add('measuring');
   try {
     const q = (s) => document.querySelector(s), qa = (s) => document.querySelectorAll(s);
     const panel = q('#app .hero-panel');
@@ -92,7 +92,7 @@ function measure() {
     if (cap) add('cap', cap);
     qa('#app .hero .strip p').forEach((p) => lines('strip', p));
   } catch (e) { /* draw what was found */ }
-  root.classList.remove('intro-measure');
+  root.classList.remove('measuring');
   // nothing to copy (another page, or not drawn yet): a simple stand-in layout
   if (!items.some((i) => i.kind === 'panel')) {
     const g = Math.max(10, W * 0.02);

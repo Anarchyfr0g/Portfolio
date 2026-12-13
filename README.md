@@ -195,6 +195,8 @@ Change `transition` in `js/projects.js` to pick how pages change when you click 
 
 To try them side by side, add `transitionPicker: true` under it and a switcher shows in the bottom corner; take that line out before you publish. All of them switch off for visitors whose device asks for reduced motion.
 
+Opening the Sketchbook has its own transition: the page is sketched in pencil (title, text lines, a frame and quick shading for each drawing), then the real page fades in where the lines were. It lives in `js/draw.js` and measures the real page, so new drawings are picked up by themselves. Clicking skips it, and it is off for reduced motion.
+
 ## Parallax
 
 The home page layers drift at different speeds as you scroll, and project images slide inside their frames. It's all switched off for visitors whose device asks for reduced motion. To tune it, change the `data-px` (scroll) and `data-mouse` (mouse) numbers on the hero in `js/app.js`: bigger moves more, `0` turns it off.

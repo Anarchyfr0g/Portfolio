@@ -606,6 +606,7 @@ veil.setAttribute('aria-hidden', 'true');
 veil.innerHTML = `<div class="px-grid">${Array.from({ length: 160 }, () => `<i style="--d:${(Math.random() * 0.32).toFixed(3)}s"></i>`).join('')}</div>`
   + '<div class="bars"><i></i><i></i><i></i><i></i><i></i></div>'
   + '<div class="streaks"></div>'
+  + '<canvas class="sk-canvas"></canvas>'
   + '<div class="loader"><span class="lv-tag"></span><strong class="lv-name"></strong><span class="lv-bar"><b></b></span><span class="lv-tip"></span></div>';
 document.body.appendChild(veil);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -618,7 +619,9 @@ function pageName(id) {
 let moving = false, routedHash = location.hash;
 async function go() {
   const fx = root.dataset.fx;
-  if (calm || !TIMING[fx]) {
+  // the Sketchbook always draws itself in, whatever the transition setting
+  const sketch = !calm && decodeURIComponent(location.hash.slice(1)) === 'sketchbook' && drawings.length > 0;
+  if (!sketch && (calm || !TIMING[fx])) {
     routedHash = location.hash;
     if (!calm && document.startViewTransition) return document.startViewTransition(route);
     route();
@@ -628,6 +631,12 @@ async function go() {
   if (moving) return; // the hash is read again when this move ends
   moving = true;
   app.classList.remove('fade-in');
+  if (sketch) {
+    await sketchIn();
+    moving = false;
+    if (location.hash !== routedHash) go();
+    return;
+  }
   const [tin, tout] = TIMING[fx];
   const id = decodeURIComponent(location.hash.slice(1));
   if (fx === 'level') {
@@ -649,6 +658,28 @@ async function go() {
   veil.className = 'veil';
   moving = false;
   if (location.hash !== routedHash) go();
+}
+// Sketchbook entrance: a sheet slides over the page below the menu, the new page is
+// sketched on it in pencil (js/draw.js), then the sheet fades away to show the real page.
+async function sketchIn() {
+  const head = document.querySelector('.top');
+  veil.style.top = `${head ? Math.max(0, head.getBoundingClientRect().bottom) : 0}px`;
+  veil.className = 'veil pencil in';
+  await wait(280);
+  routedHash = location.hash;
+  route();
+  let skip = false;
+  const onSkip = () => { skip = true; };
+  veil.addEventListener('click', onSkip);
+  try {
+    const mod = await import('./draw.js');
+    await mod.drawIn(veil, () => skip);
+  } catch (e) { /* the page just shows */ }
+  veil.removeEventListener('click', onSkip);
+  veil.className = 'veil pencil out';
+  await wait(520);
+  veil.className = 'veil';
+  veil.style.top = '';
 }
 window.addEventListener('hashchange', go);
 
@@ -746,3 +777,8 @@ if (site.introReplay) {
 }
 route();
 if (root.classList.contains('intro-on')) playIntro();
+// Fetch the sketchbook pictures quietly once the site is idle, so the Sketchbook can be drawn straight away.
+if (drawings.length && typeof Image === 'function') {
+  const preload = () => drawings.forEach((d) => { const im = new Image(); im.decoding = 'async'; im.src = path({ folder: 'sketchbook/' }, d.file); });
+  setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(preload, { timeout: 4000 }) : preload()), 2500);
+}
