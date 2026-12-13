@@ -642,20 +642,22 @@ async function go() {
   moving = false;
   if (location.hash !== routedHash) go();
 }
-// Sketchbook and Work entrances. With the Shutter transition the shutter closes first; then a sheet
-// below the menu shows the new page being made (pencil: js/draw.js, build: js/build.js),
-// and the sheet fades away to show the real page in the same place.
+// Sketchbook and Work entrances. A sheet below the menu shows the new page being made
+// (pencil: js/draw.js, build: js/build.js), then fades away to show the real page in the same place.
+// With the Shutter transition, the shutter closes over the old page, the first frame is made ready
+// behind it, and the shutter opens straight onto the moving drawing. The menu stays put throughout.
+const entrance = (kind) => import(kind === 'pencil' ? './draw.js' : './build.js');
 async function specialIn(kind, fx) {
   const head = document.querySelector('.top');
-  const top = () => `${head ? Math.max(0, head.getBoundingClientRect().bottom) : 0}px`;
+  veil.style.top = `${head ? Math.max(0, head.getBoundingClientRect().bottom) : 0}px`;
   const shutter = fx === 'shutter';
+  const modP = entrance(kind); // loads while the shutter closes
   if (shutter) {
     veil.className = 'veil shutter in';
     app.classList.add('leave-shutter');
     await wait(TIMING.shutter[0]);
     app.classList.remove('leave-shutter');
   } else {
-    veil.style.top = top();
     veil.className = `veil ${kind} in`;
     await wait(280);
   }
@@ -664,16 +666,13 @@ async function specialIn(kind, fx) {
   // show the new page in its finished state at once, so the drawing matches it exactly
   root.classList.add('instant');
   app.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); });
-  if (shutter) {
-    veil.style.top = top();
-    veil.className = `veil ${kind} shutter open`; // the shutter opens onto the sheet
-  }
   let skip = false;
   const onSkip = () => { skip = true; };
   veil.addEventListener('click', onSkip);
   try {
-    const mod = await import(kind === 'pencil' ? './draw.js' : './build.js');
-    await (kind === 'pencil' ? mod.drawIn : mod.buildIn)(veil, () => skip);
+    const job = await (await modP).prepare(veil, { wait: shutter ? 350 : undefined });
+    if (shutter) veil.className = `veil ${kind} shutter open`; // opens onto the first frame, already moving
+    await job.play(() => skip);
   } catch (e) { console.warn(kind, e); }
   veil.removeEventListener('click', onSkip);
   veil.className = `veil ${kind} out`;
@@ -778,8 +777,13 @@ if (site.introReplay) {
 }
 route();
 if (root.classList.contains('intro-on')) playIntro();
-// Fetch the sketchbook pictures quietly once the site is idle, so the Sketchbook can be drawn straight away.
-if (drawings.length && typeof Image === 'function') {
-  const preload = () => drawings.forEach((d) => { const im = new Image(); im.decoding = 'async'; im.src = path({ folder: 'sketchbook/' }, d.file); });
+// Once the site is idle, quietly fetch what the two entrances need (their code, the sketchbook pictures
+// and the work covers), so the shutter barely has to wait before opening onto them.
+if (!calm && typeof Image === 'function') {
+  const preload = () => {
+    const pic = (src) => { const im = new Image(); im.decoding = 'async'; im.src = src; };
+    if (drawings.length) { entrance('pencil').catch(() => {}); drawings.forEach((d) => pic(path({ folder: 'sketchbook/' }, d.file))); }
+    if (work.length) { entrance('build').catch(() => {}); work.slice(0, 8).forEach((p) => pic(path(p, p.cover))); }
+  };
   setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(preload, { timeout: 4000 }) : preload()), 2500);
 }

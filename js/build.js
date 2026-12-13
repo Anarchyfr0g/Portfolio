@@ -69,7 +69,8 @@ function cover(ctx, img, b) {
 }
 
 // Builds the page in the viewport on the veil. Resolves when it's done or skipped.
-export async function buildIn(veil, skipped) {
+// Gets everything ready and paints the first frame, so the veil can open straight onto motion.
+export async function prepare(veil, opt = {}) {
   const header = document.querySelector('.top');
   const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
   const canvas = veil.querySelector('.sk-canvas');
@@ -82,13 +83,13 @@ export async function buildIn(veil, skipped) {
   const pics = [...document.querySelectorAll('#app .bento .card img')].filter((im) => im.getBoundingClientRect().top < innerHeight);
   await Promise.race([
     Promise.all(pics.map((im) => (im.complete && im.naturalWidth) ? null : new Promise((r) => { im.loading = 'eager'; im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }))),
-    new Promise((r) => setTimeout(r, 500)),
+    new Promise((r) => setTimeout(r, opt.wait ?? 500)),
   ]);
   const B = measure(top);
   const phone = W < 600;
 
   // timing: text planes are added quickly, cards a little slower, then Material Preview
-  let at = 160;
+  let at = 70; // starts almost at once, so the shutter opens onto planes already appearing
   B.forEach((b) => { b.at = at; at += b.kind === 'card' ? 85 : 45; });
   const lastAdd = at;
   const MAT = lastAdd + 140, MAT_END = MAT + 300, END = MAT_END + 140;
@@ -183,8 +184,9 @@ export async function buildIn(veil, skipped) {
     hud(t);
   };
 
-  let t0 = 0;
-  await new Promise((resolve) => {
+  draw(0);
+  const play = (skipped) => new Promise((resolve) => {
+    let t0 = 0;
     const frame = (now) => {
       if (!t0) t0 = now;
       const t = now - t0;
@@ -194,4 +196,11 @@ export async function buildIn(veil, skipped) {
     };
     requestAnimationFrame(frame);
   });
+  return { play };
+}
+
+// One-shot version: prepare, then play.
+export async function buildIn(veil, skipped) {
+  const job = await prepare(veil);
+  return job.play(skipped);
 }

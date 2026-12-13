@@ -106,7 +106,8 @@ function measure(top) {
 }
 
 // Draws the page onto the veil. Resolves when the drawing is finished or skipped.
-export async function drawIn(veil, skipped) {
+// Gets everything ready and paints the first frame, so the veil can open straight onto motion.
+export async function prepare(veil, opt = {}) {
   const header = document.querySelector('.top');
   const top = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
   veil.style.top = `${top}px`;
@@ -121,7 +122,7 @@ export async function drawIn(veil, skipped) {
   const shown = [...document.querySelectorAll('.sketch img')].filter((im) => im.getBoundingClientRect().top < innerHeight);
   await Promise.race([
     Promise.all(shown.map((im) => (im.complete && im.naturalWidth) ? null : new Promise((r) => { im.loading = 'eager'; im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }))),
-    new Promise((r) => setTimeout(r, 700)),
+    new Promise((r) => setTimeout(r, opt.wait ?? 700)),
   ]);
   const M = measure(top);
 
@@ -230,8 +231,9 @@ export async function drawIn(veil, skipped) {
     }
   };
 
-  let t0 = 0;
-  await new Promise((resolve) => {
+  draw(0);
+  const play = (skipped) => new Promise((resolve) => {
+    let t0 = 0;
     const frame = (now) => {
       if (!t0) t0 = now;
       const t = now - t0;
@@ -241,4 +243,11 @@ export async function drawIn(veil, skipped) {
     };
     requestAnimationFrame(frame);
   });
+  return { play };
+}
+
+// One-shot version: prepare, then play.
+export async function drawIn(veil, skipped) {
+  const job = await prepare(veil);
+  return job.play(skipped);
 }
