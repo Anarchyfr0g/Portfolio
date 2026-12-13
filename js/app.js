@@ -277,6 +277,7 @@ function mountViewer(el, { hero = false, stage = null, project = null } = {}) {
         interactive: hero ? fine : true,
         zoom: !hero,
         spin: true,
+        entrance: hero ? 'slam' : undefined,
         onProgress(f, bytes) {
           if (!load) return;
           if (f == null) { label.textContent = `Loading model · ${(bytes / 1048576).toFixed(1)} MB`; return; }
@@ -290,6 +291,7 @@ function mountViewer(el, { hero = false, stage = null, project = null } = {}) {
       if (hero && !fine) el.classList.add('static');
       const stats = await v.ready;
       el.classList.add('ready');
+      if (hero && !root.classList.contains('intro-on')) heroHit();
       if (stage) { wireStage(stage, v, stats, project); showBreakdown(stage.closest('article'), v, project); }
     } catch (err) {
       console.error(err);
@@ -642,4 +644,86 @@ if (site.transitionPicker) {
   mark();
   document.body.appendChild(pick);
 }
+
+/* ---------- opening intro ----------
+   Plays once per visit on the home page (index.html decides when). The name slams in,
+   a purple flash hits, then the shutter opens onto the site and the main model drops in. */
+function heroHit(delay = 380) {
+  if (calm) return;
+  setTimeout(() => {
+    const stage = app.querySelector('.hero-stage'), panel = app.querySelector('.hero-panel');
+    if (!stage || !panel) return;
+    ['shock', 'shock s2'].forEach((c) => {
+      const d = document.createElement('div');
+      d.className = c;
+      d.setAttribute('aria-hidden', 'true');
+      stage.appendChild(d);
+      setTimeout(() => d.remove(), 1400);
+    });
+    panel.classList.remove('hit'); void panel.offsetWidth; panel.classList.add('hit');
+    setTimeout(() => panel.classList.remove('hit'), 500);
+  }, delay);
+}
+let introRunning = false;
+async function playIntro() {
+  const box = document.getElementById('intro');
+  if (!box || introRunning) return;
+  introRunning = true;
+  root.classList.add('intro-on');
+  root.classList.remove('intro-done');
+  const parts = site.name.trim().split(/\s+/);
+  const first = parts.shift() || '', last = parts.join(' ');
+  let k = 0;
+  const letters = (w) => [...w].map((ch) => `<i style="--d:${(150 + 55 * k++)}ms">${ch === ' ' ? '&nbsp;' : esc(ch)}</i>`).join('');
+  const role = (site.title || '').split('·')[0].trim();
+  box.className = 'intro';
+  box.innerHTML = `<div class="in-flash"></div><div class="in-mid"><div class="in-slash"></div>`
+    + `<p class="in-name"><span>${letters(first)}</span>${last ? `<span class="last">${(k += 1, letters(last))}</span>` : ''}</p>`
+    + `${role ? `<div class="in-role">${esc(role)}</div>` : ''}</div>`
+    + `<div class="in-count">000</div><div class="in-skip">Click to skip</div><div class="in-bar"></div>`;
+  const count = box.querySelector('.in-count'), bar = box.querySelector('.in-bar');
+  let skipped = false, t0 = performance.now();
+  const skip = () => { skipped = true; };
+  box.addEventListener('click', skip);
+  window.addEventListener('keydown', skip);
+  const until = async (ms) => { while (!skipped && performance.now() - t0 < ms) await wait(30); };
+  const counter = setInterval(() => {
+    const t = Math.min(1, (performance.now() - t0) / 1700), e = 1 - Math.pow(1 - t, 3);
+    count.textContent = String(Math.round(e * 100)).padStart(3, '0');
+    bar.style.setProperty('--p', e.toFixed(3));
+  }, 30);
+  requestAnimationFrame(() => box.classList.add('go'));
+  const boomAt = 150 + 55 * k + 380;
+  await until(boomAt);
+  if (!skipped) box.classList.add('boom');
+  await until(boomAt + 1050);
+  clearInterval(counter);
+  count.textContent = '100'; bar.style.setProperty('--p', '1');
+  box.classList.add('out');
+  await wait(260);
+  veil.className = 'veil shutter in';
+  await wait(520);
+  root.classList.remove('intro-on');
+  root.classList.add('intro-done');
+  box.innerHTML = '';
+  box.className = 'intro';
+  box.removeEventListener('click', skip);
+  window.removeEventListener('keydown', skip);
+  veil.className = 'veil shutter out';
+  if (heroViewer && heroViewer.slam) { const hv = heroViewer; hv.ready.then(() => { if (hv === heroViewer) { hv.slam(); heroHit(); } }); }
+  await wait(560);
+  veil.className = 'veil';
+  try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
+  introRunning = false;
+}
+if (site.introReplay) {
+  // Only on the preview: replays the opening intro. Leave introReplay out on the live site.
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'intro-replay';
+  b.textContent = 'Replay intro';
+  b.addEventListener('click', () => { if (calm) return; window.scrollTo({ top: 0, behavior: 'instant' }); playIntro(); });
+  document.body.appendChild(b);
+}
 route();
+if (root.classList.contains('intro-on')) playIntro();

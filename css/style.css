@@ -533,3 +533,47 @@ html { scrollbar-color: var(--purple) #0b0b0d; }
 ::-webkit-scrollbar-track { background: #0b0b0d; }
 ::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 10px; border: 2px solid #0b0b0d; }
 ::-webkit-scrollbar-thumb:hover { background: #b083ff; }
+
+/* ---------- Opening intro ----------
+   Plays once per visit on the home page: the name slams in, a purple flash hits,
+   then the shutter opens onto the site and the main model drops in. Click or press a key to skip. */
+.intro { display: none; }
+.intro-on .intro { display: grid; place-items: center; position: fixed; inset: 0; z-index: 170; background: #040405; overflow: hidden; cursor: pointer; }
+.intro-on body { overflow: hidden; }
+.intro-on .top { opacity: 0; }
+.intro-on #app * { animation-play-state: paused !important; }
+.intro-on .reveal.in { opacity: 0; transform: translateY(22px); }
+.intro-done .top { animation: top-in .8s var(--ease) .1s both; }
+@keyframes top-in { from { opacity: 0; transform: translateY(-14px); } }
+
+.in-mid { position: relative; text-align: center; display: grid; justify-items: center; }
+.in-name { margin: 0; font-weight: 700; text-transform: uppercase; line-height: .86; letter-spacing: -.045em; font-size: clamp(64px, 14.5vw, 230px); }
+.in-name span { display: block; white-space: nowrap; }
+.in-name .last { color: transparent; -webkit-text-stroke: clamp(1.5px, .22vw, 3px) var(--purple); }
+.in-name i { display: inline-block; font-style: normal; opacity: 0; }
+.intro.go .in-name i { animation: slam .55s cubic-bezier(.2, 1.5, .35, 1) var(--d) both; }
+@keyframes slam { 0% { opacity: 0; transform: scale(3.2) translateY(-18%); filter: blur(14px); } 45% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; } }
+.in-role { margin-top: clamp(16px, 2.4vw, 30px); font-size: clamp(12px, 1.3vw, 16px); font-weight: 500; text-transform: uppercase; color: var(--ink-2); letter-spacing: .1em; opacity: 0; }
+.intro.boom .in-role { animation: role-in .9s var(--ease) both; }
+@keyframes role-in { from { opacity: 0; letter-spacing: -.2em; } to { opacity: 1; letter-spacing: .62em; } }
+.in-slash { position: absolute; left: 50%; top: 50%; width: 140vw; height: clamp(46px, 7vw, 110px); background: var(--purple); transform: translate(-50%, -50%) rotate(-7deg) scaleX(0); transform-origin: 0 50%; z-index: -1; opacity: .9; }
+.intro.boom .in-slash { animation: slash .5s cubic-bezier(.7, 0, .2, 1) both; }
+@keyframes slash { 0% { transform: translate(-50%, -50%) rotate(-7deg) scaleX(0); } 55% { transform: translate(-50%, -50%) rotate(-7deg) scaleX(1); opacity: .9; } 100% { transform: translate(-50%, -50%) rotate(-7deg) scaleX(1); opacity: .16; } }
+.in-flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, rgba(155, 92, 255, .6), rgba(155, 92, 255, .08) 45%, transparent 70%); }
+.intro.boom .in-flash { animation: flash .7s ease-out both; }
+@keyframes flash { 0% { opacity: 0; } 12% { opacity: 1; } 100% { opacity: 0; } }
+.intro.boom .in-mid { animation: shake .42s linear both; }
+@keyframes shake { 0%, 100% { transform: none; } 15% { transform: translate(-9px, 5px) rotate(-.6deg); } 30% { transform: translate(8px, -6px) rotate(.5deg); } 45% { transform: translate(-6px, -3px); } 60% { transform: translate(5px, 4px) rotate(-.3deg); } 80% { transform: translate(-2px, 1px); } }
+.intro.out .in-mid { animation: mid-out .32s cubic-bezier(.7, 0, .9, .5) both; }
+@keyframes mid-out { to { opacity: 0; transform: scale(1.22); filter: blur(10px); } }
+.in-count { position: absolute; left: var(--gut); bottom: 26px; font-size: 13px; color: var(--ink-3); font-variant-numeric: tabular-nums; letter-spacing: .12em; }
+.in-skip { position: absolute; right: var(--gut); bottom: 26px; font-size: 13px; color: var(--ink-3); }
+.in-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--purple); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; box-shadow: 0 0 18px rgba(155, 92, 255, .8); }
+
+/* the main model's entrance: a purple shockwave and a jolt */
+.shock { position: absolute; left: 50%; top: 50%; width: 46%; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; pointer-events: none; z-index: 2; border: 2px solid var(--purple); box-shadow: 0 0 40px rgba(155, 92, 255, .6), inset 0 0 40px rgba(155, 92, 255, .35); animation: shock 1s cubic-bezier(.1, .7, .3, 1) both; }
+.shock.s2 { animation-delay: .12s; border-width: 1px; }
+@keyframes shock { from { scale: .1; opacity: 1; } to { scale: 2.6; opacity: 0; } }
+.hero-panel.hit { animation: shake .45s linear both; }
+.intro-replay { position: fixed; left: 16px; bottom: 16px; z-index: 160; min-height: 38px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(12, 12, 14, .82); color: var(--ink-2); font: 500 13px/1 var(--sans); cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.intro-replay:hover { color: var(--ink); border-color: var(--purple); }

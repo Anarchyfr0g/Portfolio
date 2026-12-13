@@ -142,10 +142,18 @@ export function createViewer(container, url, opts = {}) {
   function tick(now) {
     if (disposed) return;
     if (intro) {
-      const t = Math.min(1, (now - (intro.t0 ||= now)) / 1400), e = 1 - Math.pow(1 - t, 4);
-      pivot.rotation.y = -0.9 * (1 - e);
-      pivot.scale.setScalar(0.86 + 0.14 * e);
-      if (t >= 1) intro = null;
+      const t = Math.min(1, (now - (intro.t0 ||= now)) / (intro.slam ? 1250 : 1400));
+      if (intro.slam) {
+        // drops in spinning, punches past full size, then settles
+        const c = 2.2, back = 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2), spin = 1 - Math.pow(1 - t, 3);
+        pivot.rotation.y = -Math.PI * 2 * (1 - spin);
+        pivot.scale.setScalar(Math.max(0.001, 0.15 + 0.85 * back));
+      } else {
+        const e = 1 - Math.pow(1 - t, 4);
+        pivot.rotation.y = -0.9 * (1 - e);
+        pivot.scale.setScalar(0.86 + 0.14 * e);
+      }
+      if (t >= 1) { intro = null; pivot.rotation.y = 0; pivot.scale.setScalar(1); }
     }
     const easing = Math.abs(scrollGoal - scrollNow) > 0.0005;
     if (easing) {
@@ -218,7 +226,7 @@ export function createViewer(container, url, opts = {}) {
         });
         pivot.add(model);
         frame();
-        if (!calmMotion) { intro = {}; pivot.scale.setScalar(0.86); pivot.rotation.y = -0.9; }
+        if (!calmMotion) { intro = { slam: o.entrance === 'slam' }; pivot.scale.setScalar(intro.slam ? 0.15 : 0.86); pivot.rotation.y = intro.slam ? -Math.PI * 2 : -0.9; }
         resize();
         const stats = countStats();
         o.onStats && o.onStats(stats);
@@ -365,6 +373,8 @@ export function createViewer(container, url, opts = {}) {
       wake();
     },
     setClay(on) { setView(on ? 'clay' : 'lit'); },
+    // replays the drop-in entrance (used when the opening intro hands over to the home page)
+    slam() { if (calmMotion || !model) return; intro = { slam: true }; pivot.scale.setScalar(0.15); wake(); },
     // t from 0 (top of the page) to 1 (scrolled past the hero): turns and pushes in on the model.
     setScroll(t) {
       if (calmMotion) return;

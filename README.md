@@ -170,6 +170,10 @@ then open `http://localhost:8000` in your browser. (Or just push to GitHub and c
 
 Headlines slide in word by word, the hero glows drift, the "What I make" words scroll in a loop, cards tilt toward the mouse, models turn in as they load, and a thin line under the header shows how far down the page you are. The home page model turns and moves closer as you scroll past it, and pages fade into each other when you click between them. All of it switches off for anyone whose device asks for reduced motion.
 
+## Opening intro
+
+The first time someone opens the home page in a visit, your name slams in letter by letter, a purple flash hits, and the shutter opens onto the site as the main model drops in with a shockwave. Clicking or pressing any key skips it. It plays once per visit and never for visitors whose device asks for reduced motion. The name and the "3D Artist" line come from `name` and `title` in `js/projects.js`. To replay it while you test, add `introReplay: true` to `site` and a button shows in the bottom corner; take that line out before you publish.
+
 ## Grain
 
 A faint film grain sits over the whole site. Change `grain` in `js/projects.js` to `"fine"`, `"film"`, `"heavy"`, `"paper"` or `"off"`. To try them side by side, add `grainPicker: true` under it and a small switcher shows in the bottom corner; take that line out again before you publish.

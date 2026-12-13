@@ -18,8 +18,17 @@
     "three/addons/": "./vendor/three/examples/jsm/"
 } }
 </script>
+<script>
+  // Shows the opening intro once per visit, on the home page, unless the device asks for reduced motion.
+  try {
+    var h = location.hash;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !sessionStorage.getItem('introSeen') && (!h || h === '#' || h === '#work'))
+      document.documentElement.classList.add('intro-on');
+  } catch (e) {}
+</script>
 </head>
 <body>
+<div class="intro" id="intro" aria-hidden="true"></div>
 <a class="skip" href="#app">Skip to content</a>
 
 <header class="top">
