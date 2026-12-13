@@ -699,26 +699,39 @@ async function playIntro() {
   const skip = () => { skipped = true; };
   box.addEventListener('click', skip);
   window.addEventListener('keydown', skip);
-  // The intro is a little 3D modelling scene (js/intro.js). If it can't load or the
-  // device has no WebGL, the site just opens.
+  // The intro is a little 3D modelling scene (js/intro.js) that blocks out this page.
+  // If it can't load or the device has no WebGL, the site just opens.
+  // The site is shown under the blocks the moment the scene "renders" (poofed),
+  // or after the shutter if the intro was skipped or couldn't run.
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    root.classList.remove('intro-on');
+    root.classList.add('intro-done');
+    if (heroViewer && heroViewer.slam) { const hv = heroViewer; hv.ready.then(() => { if (hv === heroViewer) { hv.slam(); heroHit(); } }); }
+  };
   try {
     const mod = await Promise.race([import('./intro.js'), wait(4000).then(() => null)]);
-    if (mod && !skipped) await mod.playModelIntro(box, () => skipped);
+    if (mod && !skipped) await mod.playModelIntro(box, () => skipped, show);
   } catch (e) { /* no WebGL: carry on to the site */ }
-  box.classList.add('out');
-  await wait(260);
-  veil.className = 'veil shutter in';
-  await wait(520);
-  root.classList.remove('intro-on');
-  root.classList.add('intro-done');
-  box.innerHTML = '';
-  box.className = 'intro';
   box.removeEventListener('click', skip);
   window.removeEventListener('keydown', skip);
-  veil.className = 'veil shutter out';
-  if (heroViewer && heroViewer.slam) { const hv = heroViewer; hv.ready.then(() => { if (hv === heroViewer) { hv.slam(); heroHit(); } }); }
-  await wait(560);
-  veil.className = 'veil';
+  if (shown) {
+    box.innerHTML = '';
+    box.className = 'intro';
+  } else {
+    box.classList.add('out');
+    await wait(260);
+    veil.className = 'veil shutter in';
+    await wait(520);
+    box.innerHTML = '';
+    box.className = 'intro';
+    veil.className = 'veil shutter out';
+    show();
+    await wait(560);
+    veil.className = 'veil';
+  }
   try { sessionStorage.setItem('introSeen', '1'); } catch (e) {}
   introRunning = false;
 }

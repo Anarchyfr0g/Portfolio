@@ -581,9 +581,9 @@ html { scrollbar-color: var(--purple) #0b0b0d; }
 ::-webkit-scrollbar-thumb:hover { background: #b083ff; }
 
 /* ---------- Opening intro ----------
-   Plays once per visit on the home page. It looks like a 3D modelling viewport where a cube is
-   modelled into a portal (js/intro.js draws it), then the camera flies through, the shutter
-   opens onto the site and the main model drops in. Click or press a key to skip. */
+   Plays once per visit on the home page. It looks like a 3D modelling viewport where this page
+   is blocked out as 3D shapes (js/intro.js draws it), then it renders and the real page
+   appears in their place as the main model drops in. Click or press a key to skip. */
 .intro { display: none; }
 .intro-on .intro { display: grid; place-items: center; position: fixed; inset: 0; z-index: 170; background: #131316; overflow: hidden; cursor: pointer; }
 .intro-on body { overflow: hidden; }
@@ -593,6 +593,10 @@ html { scrollbar-color: var(--purple) #0b0b0d; }
 .intro-done .top { animation: top-in .8s var(--ease) .1s both; }
 @keyframes top-in { from { opacity: 0; transform: translateY(-14px); } }
 
+.intro-measure #app *, .intro-measure .top, .intro-measure .top * { animation: none !important; transform: none !important; translate: none !important; transition: none !important; }
+/* the moment the scene renders, the intro lets the real page show through */
+.intro.poofing { display: block; position: fixed; inset: 0; z-index: 170; background: transparent; pointer-events: none; }
+.intro.poofing .vp > :not(.vp-canvas), .intro.poofing .vp::after { opacity: 0; transition: opacity .25s; }
 .intro .vp { position: absolute; inset: 0; font: 500 12px/1 var(--sans); color: #b7b7bf; }
 .vp-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .vp::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(0, 0, 0, .55)); }
