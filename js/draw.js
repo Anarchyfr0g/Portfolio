@@ -159,6 +159,27 @@ export async function drawIn(veil, skipped) {
   });
   const END = Math.max(clock, 900) + 120;
 
+  // The title's outline is made once, off screen: the letters are filled, spread out by about a pixel,
+  // then the filled letters are cut out of the middle. Only the outer edge of each letter is left,
+  // so the shapes a font builds its letters from (like the bar and stem of a t) never show as extra lines.
+  let titleArt = null;
+  if (M.title) {
+    const T = M.title;
+    titleArt = document.createElement('canvas');
+    titleArt.width = canvas.width; titleArt.height = canvas.height;
+    const o = titleArt.getContext('2d');
+    o.setTransform(dpr, 0, 0, dpr, 0, 0);
+    o.font = T.font;
+    if ('letterSpacing' in o) o.letterSpacing = T.spacing === 'normal' ? '0px' : T.spacing;
+    o.textBaseline = 'alphabetic';
+    const asc = o.measureText(T.text).fontBoundingBoxAscent || T.h * 0.8, y = T.t + asc, r = 1.1;
+    o.fillStyle = INK;
+    for (let a = 0; a < 16; a++) o.fillText(T.text, T.l + Math.cos(a * Math.PI / 8) * r, y + Math.sin(a * Math.PI / 8) * r);
+    o.globalCompositeOperation = 'destination-out';
+    o.fillStyle = '#000'; // fully opaque, so the cut leaves nothing inside the letters
+    o.fillText(T.text, T.l, y);
+  }
+
   const draw = (t) => {
     ctx.clearRect(0, 0, W, H);
     ctx.lineCap = 'round';
@@ -184,20 +205,14 @@ export async function drawIn(veil, skipped) {
       if (s.clip) ctx.restore();
       if (p < 1 && !s.clip) tip = end;
     }
-    // the title gets lettered left to right, outlined twice like a quick sketch
-    if (M.title && t > titleAt) {
+    // the title gets lettered left to right, as a clean outline of the letters
+    if (titleArt && t > titleAt) {
       const p = seg(t, titleAt, titleAt + titleDur), T = M.title;
       ctx.save();
       ctx.beginPath();
       ctx.rect(T.l - 10, T.t - 20, (T.w + 20) * p, T.h + 40);
       ctx.clip();
-      ctx.font = T.font;
-      if ('letterSpacing' in ctx) ctx.letterSpacing = T.spacing === 'normal' ? '0px' : T.spacing;
-      ctx.textBaseline = 'alphabetic';
-      const asc = ctx.measureText(T.text).fontBoundingBoxAscent || T.h * 0.8;
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = INK;
-      ctx.strokeText(T.text, T.l, T.t + asc);
+      ctx.drawImage(titleArt, 0, 0, W, H);
       ctx.restore();
       if (p < 1) tip = [T.l + T.w * p, T.t + T.h * 0.55];
     }
