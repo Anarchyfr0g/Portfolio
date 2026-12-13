@@ -2,8 +2,8 @@
 @font-face { font-family: "Inter"; src: url(../fonts/inter-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
 
 /* ---------- Palette ----------
-   Near-black, soft grey light, white buttons. The thin gradient on the
-   badge is the only colour, so the art stays the brightest thing. */
+   Near-black, soft grey light, white buttons. One purple (--purple) is the only colour,
+   used for small highlights, so the art stays the brightest thing. */
 :root {
   color-scheme: dark;
   --bg: #050505;
@@ -14,7 +14,8 @@
   --ink: #f4f4f5;
   --ink-2: #a1a1aa;
   --ink-3: #6e6e78;
-  --grad: linear-gradient(90deg, #4c6fff, #b24a9a 55%, #e0794a);
+  --purple: #9b5cff;
+  --grad: linear-gradient(var(--purple), var(--purple));
   --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --wrap: 1280px;
   --gut: clamp(18px, 4vw, 56px);
@@ -93,11 +94,11 @@ h3 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3
   border: 1px solid var(--line-2); color: var(--ink);
   font: 500 15px/1 var(--sans); letter-spacing: -.005em;
   background: transparent; cursor: pointer;
-  transition: border-color .25s, background .25s, color .25s;
+  transition: border-color .25s, background .25s, color .25s, box-shadow .25s;
 }
-.btn:hover { border-color: rgba(255, 255, 255, .34); background: rgba(255, 255, 255, .05); }
+.btn:hover { border-color: var(--purple); background: rgba(155, 92, 255, .08); }
 .btn.solid { background: #fff; border-color: #fff; color: #0a0a0a; }
-.btn.solid:hover { background: #e9e9ec; border-color: #e9e9ec; }
+.btn.solid:hover { background: #fff; border-color: #fff; box-shadow: 0 0 0 3px rgba(155, 92, 255, .45), 0 8px 30px rgba(155, 92, 255, .3); }
 .btn svg, .tlink svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .3s var(--ease); }
 .btn:hover svg, .tlink:hover svg { transform: translateX(3px); }
 .tlink { display: inline-flex; align-items: center; gap: 8px; min-height: 52px; padding: 0 10px; font-weight: 500; font-size: 15px; color: var(--ink); }
@@ -121,8 +122,8 @@ h3 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3
   display: flex; flex-direction: column;
 }
 .hero-glow { position: absolute; border-radius: 50%; filter: blur(60px); pointer-events: none; }
-.hero-glow.g1 { width: 46vmax; height: 46vmax; right: -12vmax; top: -16vmax; background: radial-gradient(closest-side, rgba(160, 170, 255, .16), transparent); }
-.hero-glow.g2 { width: 30vmax; height: 30vmax; right: 18%; bottom: -14vmax; background: radial-gradient(closest-side, rgba(224, 121, 74, .10), transparent); }
+.hero-glow.g1 { width: 46vmax; height: 46vmax; right: -12vmax; top: -16vmax; background: radial-gradient(closest-side, rgba(155, 92, 255, .14), transparent); }
+.hero-glow.g2 { width: 30vmax; height: 30vmax; right: 18%; bottom: -14vmax; background: radial-gradient(closest-side, rgba(155, 92, 255, .10), transparent); }
 .hero-grid { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; align-items: center; width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gut); }
 .hero-text { position: relative; z-index: 2; padding: clamp(48px, 8vh, 96px) 0 40px; }
 .hero h1 { font-size: clamp(40px, 5.6vw, 80px); line-height: 1.06; margin: 30px 0 26px; max-width: 12em; text-wrap: balance; }
@@ -363,7 +364,7 @@ h3 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3
 
 /* ---------- A bit of life ---------- */
 /* thin progress line under the header */
-.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--grad); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; opacity: .9; }
+.progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--purple); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; opacity: .9; }
 
 /* headings that slide up word by word */
 .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; margin-bottom: -.1em; }
@@ -376,14 +377,12 @@ h3 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3
 @keyframes drift-a { from { translate: 0 0; scale: 1; } to { translate: -7vmax 5vmax; scale: 1.12; } }
 @keyframes drift-b { from { translate: 0 0; scale: 1; } to { translate: 9vmax -4vmax; scale: .9; } }
 
-/* a soft light that follows the mouse across the hero panel */
-.hero-panel::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0; transition: opacity .6s;
-  background: radial-gradient(420px circle at var(--sx, 50%) var(--sy, 50%), rgba(255, 255, 255, .055), transparent 70%); }
-.hero-panel:hover::before { opacity: 1; }
-
 /* the badge's green dot breathes */
 .badge i { animation: breathe 2.6s ease-in-out infinite; }
 @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(94, 224, 138, .55), 0 0 10px #5ee08a; } 60% { box-shadow: 0 0 0 7px rgba(94, 224, 138, 0), 0 0 10px #5ee08a; } }
+
+/* cards tilt toward the mouse */
+.card .frame.tilting, .game-img.tilting { transition: transform .15s linear; }
 
 /* "What I make" words scroll past in a loop */
 .marquee { display: flex; overflow: hidden; max-width: 1180px; margin: 0 auto;
@@ -394,11 +393,6 @@ h3 { font-size: 18px; font-weight: 500; letter-spacing: -.01em; line-height: 1.3
 .marquee:hover ul { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-100%); } }
 
-/* cards: shine that follows the mouse while they tilt */
-.card .frame::before, .game-img::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .5s;
-  background: radial-gradient(500px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .16), transparent 45%); }
-.card .frame.tilting, .game-img.tilting { transition: transform .15s linear; }
-.card:hover .frame::before, .game-img:hover::before { opacity: 1; }
 
 /* the row of looks under the project viewer */
 .views { display: flex; align-items: center; gap: 6px; margin-top: 14px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
@@ -446,3 +440,96 @@ html[data-grain=paper]::after { opacity: .07; background-image: url("data:image/
 /* the header stays still while the page under it changes */
 .top { view-transition-name: site-top; }
 ::view-transition-group(site-top) { animation: none; }
+
+/* ---------- Game-style page transitions ----------
+   A full-screen layer (.veil) covers the page, the new page is drawn under it, then it uncovers.
+   The style comes from site.transition in js/projects.js. */
+.veil { position: fixed; inset: 0; z-index: 155; pointer-events: none; visibility: hidden; overflow: hidden; }
+.veil.in, .veil.out { visibility: visible; pointer-events: auto; }
+.veil > * { display: none; }
+.fx-pick { bottom: 16px; flex-wrap: wrap; max-width: calc(100vw - 32px); border-radius: 22px; }
+
+/* Pixel: the screen breaks into squares that pop in, then pop away */
+.veil.pixel .px-grid { display: grid; position: absolute; inset: 0; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(10, 1fr); }
+.veil.pixel .px-grid i { background: #0b0b0e; transform: scale(0); }
+.veil.pixel .px-grid i:nth-child(7n) { background: #161622; }
+.veil.pixel .px-grid i:nth-child(11n) { background: #9b5cff; }
+.veil.pixel .px-grid i:nth-child(13n) { background: #5b33a8; }
+.veil.pixel.in .px-grid i { animation: px-in .2s steps(3) var(--d) both; }
+.veil.pixel.out .px-grid i { animation: px-out .2s steps(3) var(--d) both; }
+@keyframes px-in { from { transform: scale(0); } to { transform: scale(1.02); } }
+@keyframes px-out { from { transform: scale(1.02); } to { transform: scale(0); } }
+
+/* Glitch: the page tears into slices with a colour split, cuts to black, then glitches back in */
+#app.leave-glitch { animation: glitch .36s steps(1) both; }
+#app.enter-glitch { animation: glitch .42s steps(1) reverse both; }
+@keyframes glitch {
+  0% { transform: none; filter: none; clip-path: none; }
+  15% { transform: translate(-14px, 0) skewX(-6deg); filter: drop-shadow(6px 0 #ff2a6d) drop-shadow(-6px 0 #05d9e8); clip-path: inset(10% 0 52% 0); }
+  30% { transform: translate(18px, 4px); filter: drop-shadow(-8px 0 #ff2a6d) drop-shadow(8px 0 #05d9e8) contrast(1.6); clip-path: inset(48% 0 18% 0); }
+  45% { transform: translate(-6px, -6px) scaleY(1.04); filter: hue-rotate(90deg) saturate(3); clip-path: inset(0 0 74% 0); }
+  60% { transform: translate(24px, 0) skewX(8deg); filter: drop-shadow(10px 0 #ff2a6d) invert(.1); clip-path: inset(70% 0 4% 0); }
+  80% { transform: translate(-30px, 2px); filter: brightness(2) contrast(2); clip-path: inset(30% 0 60% 0); opacity: .7; }
+  100% { transform: translate(0, 0); opacity: 0; clip-path: inset(50% 0 50% 0); }
+}
+.veil.glitch { background: repeating-linear-gradient(0deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px), #050507; }
+.veil.glitch.in { animation: veil-flash .36s steps(4) both; }
+.veil.glitch.out { animation: veil-flash .3s steps(4) reverse both; }
+@keyframes veil-flash { 0% { opacity: 0; } 70% { opacity: .4; } 85% { opacity: 1; background-color: #12121a; } 100% { opacity: 1; } }
+
+/* Warp: jump to lightspeed into the next page */
+.veil.warp { background: radial-gradient(circle at 50% 50%, rgba(155, 92, 255, .35), #050505 60%); }
+.veil.warp .streaks { display: block; position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, .0) 0deg 4deg, rgba(190, 205, 255, .55) 4deg 4.6deg, rgba(255, 255, 255, 0) 4.6deg 9deg); -webkit-mask: radial-gradient(circle, transparent 8%, #000 40%); mask: radial-gradient(circle, transparent 8%, #000 40%); }
+.veil.warp.in { animation: warp-veil-in .43s cubic-bezier(.6, 0, .9, .4) both; }
+.veil.warp.in .streaks { animation: warp-streak .43s cubic-bezier(.6, 0, .9, .4) both; }
+.veil.warp.out { animation: warp-veil-out .56s var(--ease) both; }
+.veil.warp.out .streaks { animation: warp-streak-out .56s var(--ease) both; }
+@keyframes warp-veil-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes warp-veil-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes warp-streak { from { transform: scale(.3) rotate(0deg); opacity: 0; } to { transform: scale(2.2) rotate(8deg); opacity: 1; } }
+@keyframes warp-streak-out { from { transform: scale(2.2) rotate(8deg); opacity: 1; } to { transform: scale(4) rotate(14deg); opacity: 0; } }
+#app.leave-warp { animation: warp-leave .43s cubic-bezier(.6, 0, .9, .4) both; transform-origin: 50% 40vh; }
+#app.enter-warp { animation: warp-enter .56s var(--ease) both; transform-origin: 50% 40vh; }
+@keyframes warp-leave { to { transform: scale(1.5); filter: blur(10px); opacity: 0; } }
+@keyframes warp-enter { from { transform: scale(.78); filter: blur(10px); opacity: 0; } }
+
+/* Level load: a game loading screen with the page name, a filling bar and a tip */
+.veil.level { background: radial-gradient(120% 80% at 50% 100%, rgba(155, 92, 255, .18), transparent 60%), #060607; display: grid; place-items: center; }
+.veil.level .loader { display: grid; justify-items: center; gap: 14px; text-align: center; padding: 0 24px; }
+.lv-tag { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; color: var(--ink-3); }
+.lv-name { font-size: clamp(36px, 7vw, 84px); font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+.lv-bar { width: min(340px, 70vw); height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+.lv-bar b { display: block; height: 100%; background: var(--grad); transform-origin: 0 50%; transform: scaleX(0); }
+.lv-tip { font-size: 13px; color: var(--ink-3); }
+.veil.level.in { animation: level-in .28s var(--ease) both; }
+.veil.level.in .lv-name { animation: level-name .5s var(--ease) .1s both; }
+.veil.level.in .lv-bar b { animation: level-bar .62s cubic-bezier(.3, 0, .2, 1) .28s both; }
+.veil.level.out { animation: level-out .52s cubic-bezier(.7, 0, .2, 1) both; }
+.veil.level.out .lv-bar b { transform: scaleX(1); }
+@keyframes level-in { from { opacity: 0; } }
+@keyframes level-name { from { opacity: 0; transform: translateY(16px) scale(.96); letter-spacing: .02em; } }
+@keyframes level-bar { 0% { transform: scaleX(0); } 40% { transform: scaleX(.55); } 70% { transform: scaleX(.62); } 100% { transform: scaleX(1); } }
+@keyframes level-out { to { clip-path: inset(0 0 100% 0); } }
+#app.enter-level { animation: page-in .6s var(--ease) .1s both; }
+
+/* Shutter: slanted panels slam across like a game menu, then slide away */
+.veil.shutter .bars { display: block; position: absolute; inset: 0 -20%; }
+.veil.shutter .bars i { position: absolute; top: 0; bottom: 0; width: 26%; transform: skewX(-14deg) translateX(-140vw); background: #0d0d10; border-right: 2px solid rgba(255, 255, 255, .06); }
+.veil.shutter .bars i:nth-child(1) { left: 0; } .veil.shutter .bars i:nth-child(2) { left: 24%; background: #13131a; }
+.veil.shutter .bars i:nth-child(3) { left: 48%; } .veil.shutter .bars i:nth-child(4) { left: 72%; background: #13131a; }
+.veil.shutter .bars i:nth-child(5) { left: 96%; }
+.veil.shutter .bars i:nth-child(3)::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--purple); box-shadow: 0 0 24px rgba(155, 92, 255, .7); }
+.veil.shutter.in .bars i { animation: shut-in .4s cubic-bezier(.7, 0, .2, 1) both; }
+.veil.shutter.out .bars i { animation: shut-out .45s cubic-bezier(.7, 0, .2, 1) both; }
+.veil.shutter .bars i:nth-child(2) { animation-delay: .03s; } .veil.shutter .bars i:nth-child(3) { animation-delay: .06s; }
+.veil.shutter .bars i:nth-child(4) { animation-delay: .09s; } .veil.shutter .bars i:nth-child(5) { animation-delay: .12s; }
+@keyframes shut-in { from { transform: skewX(-14deg) translateX(-140vw); } to { transform: skewX(-14deg) translateX(0); } }
+@keyframes shut-out { from { transform: skewX(-14deg) translateX(0); } to { transform: skewX(-14deg) translateX(140vw); } }
+#app.enter-shutter { animation: page-in .55s var(--ease) .15s both; }
+
+/* page scrollbar: purple on near-black */
+html { scrollbar-color: var(--purple) #0b0b0d; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0b0b0d; }
+::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 10px; border: 2px solid #0b0b0d; }
+::-webkit-scrollbar-thumb:hover { background: #b083ff; }

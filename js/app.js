@@ -92,7 +92,7 @@ function home() {
             <a class="tlink" href="${esc(site.artstation)}" target="_blank" rel="noopener">ArtStation ${CHEV}</a>
           </div>
         </div>
-        <div class="hero-stage" data-px="0.05" data-mouse="22">
+        <div class="hero-stage">
           <div class="viewer" data-model="${esc(site.heroModel)}" data-hero>
             ${hero ? `<img class="poster" src="${esc(path(hero, hero.cover))}" alt="" fetchpriority="high">` : ''}
           </div>
@@ -503,8 +503,7 @@ if (finePointer && !calm) {
 }
 
 /* ---------- a bit of life ----------
-   Cards tilt toward the mouse with a soft shine, the hero panel has a light that follows the mouse,
-   and a thin line at the top shows how far down the page you are. */
+   Cards tilt toward the mouse, and a thin line at the top shows how far down the page you are. */
 function setupTilt() {
   if (calm || !finePointer) return;
   app.querySelectorAll('.card .frame, .game-img').forEach((el) => {
@@ -513,16 +512,8 @@ function setupTilt() {
       el.classList.add('tilting');
       el.style.setProperty('--ry', `${((x - 0.5) * 8).toFixed(2)}deg`);
       el.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
-      el.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
-      el.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
     });
     el.addEventListener('pointerleave', () => { el.classList.remove('tilting'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg'); });
-  });
-  const panel = app.querySelector('.hero-panel');
-  if (panel) panel.addEventListener('pointermove', (e) => {
-    const r = panel.getBoundingClientRect();
-    panel.style.setProperty('--sx', `${e.clientX - r.left}px`);
-    panel.style.setProperty('--sy', `${e.clientY - r.top}px`);
   });
 }
 const bar = document.querySelector('.progress');
@@ -581,13 +572,74 @@ function route() {
   else if (id === 'contact') requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView());
   else window.scrollTo({ top: 0, behavior: 'instant' });
 }
-// Pages fade and lift into place when you move between them.
-window.addEventListener('hashchange', () => {
-  if (calm) return route();
-  if (document.startViewTransition) return document.startViewTransition(route);
-  route();
+/* ---------- page transitions ----------
+   Pick the style with site.transition in js/projects.js:
+   "fade", "pixel", "glitch", "warp", "level" or "shutter". */
+const FX = ['fade', 'pixel', 'glitch', 'warp', 'level', 'shutter'];
+const FX_NAMES = { fade: 'Fade', pixel: 'Pixel', glitch: 'Glitch', warp: 'Warp', level: 'Level load', shutter: 'Shutter' };
+root.dataset.fx = FX.includes(site.transition) ? site.transition : 'fade';
+const veil = document.createElement('div');
+veil.className = 'veil';
+veil.setAttribute('aria-hidden', 'true');
+veil.innerHTML = `<div class="px-grid">${Array.from({ length: 160 }, () => `<i style="--d:${(Math.random() * 0.32).toFixed(3)}s"></i>`).join('')}</div>`
+  + '<div class="bars"><i></i><i></i><i></i><i></i><i></i></div>'
+  + '<div class="streaks"></div>'
+  + '<div class="loader"><span class="lv-tag"></span><strong class="lv-name"></strong><span class="lv-bar"><b></b></span><span class="lv-tip"></span></div>';
+document.body.appendChild(veil);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const TIMING = { pixel: [520, 560], glitch: [360, 420], warp: [430, 560], level: [950, 520], shutter: [520, 560] };
+const TIPS = ['Drag the model to turn it.', 'Try the View row to see each texture map.', 'Wireframe shows the topology.', 'Every piece here opens in 3D.'];
+function pageName(id) {
+  if (byId[id]) return byId[id].title;
+  return { games: 'Game work', about: 'About', contact: 'About', sketchbook: 'Sketchbook' }[id] || 'Home';
+}
+let moving = false, routedHash = location.hash;
+async function go() {
+  const fx = root.dataset.fx;
+  if (calm || !TIMING[fx]) {
+    routedHash = location.hash;
+    if (!calm && document.startViewTransition) return document.startViewTransition(route);
+    route();
+    if (!calm) { app.classList.remove('fade-in'); void app.offsetWidth; app.classList.add('fade-in'); }
+    return;
+  }
+  if (moving) return; // the hash is read again when this move ends
+  moving = true;
   app.classList.remove('fade-in');
-  void app.offsetWidth;
-  app.classList.add('fade-in');
-});
+  const [tin, tout] = TIMING[fx];
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (fx === 'level') {
+    const n = (Object.keys(byId).indexOf(id) + 2);
+    veil.querySelector('.lv-tag').textContent = `Loading level ${String(n > 1 ? n : 1).padStart(2, '0')}`;
+    veil.querySelector('.lv-name').textContent = pageName(id);
+    veil.querySelector('.lv-tip').textContent = `Tip: ${TIPS[Math.floor(Math.random() * TIPS.length)]}`;
+  }
+  veil.className = `veil ${fx} in`;
+  app.classList.add(`leave-${fx}`);
+  await wait(tin);
+  app.classList.remove(`leave-${fx}`);
+  routedHash = location.hash;
+  route();
+  app.classList.add(`enter-${fx}`);
+  veil.className = `veil ${fx} out`;
+  await wait(tout);
+  app.classList.remove(`enter-${fx}`);
+  veil.className = 'veil';
+  moving = false;
+  if (location.hash !== routedHash) go();
+}
+window.addEventListener('hashchange', go);
+
+if (site.transitionPicker) {
+  // Only for trying styles side by side. Leave transitionPicker out on the live site.
+  const pick = document.createElement('div');
+  pick.className = 'grain-pick fx-pick';
+  pick.setAttribute('role', 'group');
+  pick.setAttribute('aria-label', 'Page transition style');
+  pick.innerHTML = '<span>Transition</span>' + FX.map((f) => `<button type="button" data-f="${f}">${FX_NAMES[f]}</button>`).join('');
+  const mark = () => pick.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === root.dataset.fx)));
+  pick.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { root.dataset.fx = b.dataset.f; mark(); } });
+  mark();
+  document.body.appendChild(pick);
+}
 route();

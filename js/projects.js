@@ -31,6 +31,8 @@ export const site = {
 
   // A faint film grain over the whole site: "off", "fine", "film", "heavy" or "paper".
   grain: "film",
+  // How pages change when you click around: "fade", "pixel", "glitch", "warp", "level" or "shutter".
+  transition: "shutter",
 
   about: {
     bio: [

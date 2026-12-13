@@ -174,9 +174,22 @@ Headlines slide in word by word, the hero glows drift, the "What I make" words s
 
 A faint film grain sits over the whole site. Change `grain` in `js/projects.js` to `"fine"`, `"film"`, `"heavy"`, `"paper"` or `"off"`. To try them side by side, add `grainPicker: true` under it and a small switcher shows in the bottom corner; take that line out again before you publish.
 
+## Page transitions
+
+Change `transition` in `js/projects.js` to pick how pages change when you click around:
+
+- `"fade"`: the page fades and lifts into place.
+- `"pixel"`: the screen breaks into squares that pop in and away.
+- `"glitch"`: the page tears into slices with a colour split.
+- `"warp"`: a jump to lightspeed into the next page.
+- `"level"`: a game loading screen with the page name, a loading bar and a tip.
+- `"shutter"`: slanted panels slide across like a game menu.
+
+To try them side by side, add `transitionPicker: true` under it and a switcher shows in the bottom corner; take that line out before you publish. All of them switch off for visitors whose device asks for reduced motion.
+
 ## Parallax
 
-The home page layers drift at different speeds as you scroll, the hero follows the mouse a little on computers, and project images slide inside their frames. It's all switched off for visitors whose device asks for reduced motion. To tune it, change the `data-px` (scroll) and `data-mouse` (mouse) numbers on the hero in `js/app.js`: bigger moves more, `0` turns it off.
+The home page layers drift at different speeds as you scroll, and project images slide inside their frames. It's all switched off for visitors whose device asks for reduced motion. To tune it, change the `data-px` (scroll) and `data-mouse` (mouse) numbers on the hero in `js/app.js`: bigger moves more, `0` turns it off.
 
 ## How it stays fast
 
