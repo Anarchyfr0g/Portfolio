@@ -64,7 +64,7 @@ Open `js/projects.js`. Scroll to `export const projects = [`. Copy one whole blo
   {
     id: "plasma-rifle",                 // short name, used in the link: yoursite/#plasma-rifle
     title: "Plasma Rifle",
-    section: "work",                    // "work" = main portfolio, "game" = Game Work (Roblox) page
+    section: "work",                    // "work" = main 3D piece, "game" = game work (Roblox); both show on the Work page, game work after the rest
     featured: true,                     // true = shows as a card on the home page (the first one is the big card)
     category: "Hard-surface",
     year: "2027",
@@ -172,7 +172,7 @@ Headlines slide in word by word, the hero glows drift, project cards open up one
 
 ## Home page cards
 
-The featured projects are laid out as a mix of big and small cards: the first one in each section is the big card, and the rest fill rows of two or three so every row is full. Each card shows its number, its type and its title over the picture. To change which project is the big card, move its block to the top of its section in `js/projects.js`.
+The featured projects are laid out as a mix of big and small cards: the first one is the big card, and the rest fill rows of two or three so every row is full. Each card shows its number, its type and its title over the picture. To change which project is the big card, move its block to the top of `js/projects.js`. The home page shows the featured projects; the Work page shows all of them.
 
 ## Opening intro
 
@@ -195,7 +195,9 @@ Change `transition` in `js/projects.js` to pick how pages change when you click 
 
 To try them side by side, add `transitionPicker: true` under it and a switcher shows in the bottom corner; take that line out before you publish. All of them switch off for visitors whose device asks for reduced motion.
 
-Opening the Sketchbook has its own transition: the page is sketched in pencil (title, text lines, a frame and quick shading for each drawing), then the real page fades in where the lines were. It lives in `js/draw.js` and measures the real page, so new drawings are picked up by themselves. Clicking skips it, and it is off for reduced motion.
+Two pages have their own entrance after the shutter. Opening the Work page builds it in a quick Blender-style viewport (`js/build.js`): grey planes are added for the heading, text and cards, then Material Preview turns the cards into their pictures and the real page fades in on top.
+
+Opening the Sketchbook has its own entrance too: the page is sketched in pencil (title, text lines, a frame and quick shading for each drawing), then the real page fades in where the lines were. It lives in `js/draw.js` and measures the real page, so new drawings are picked up by themselves. Clicking skips either one, and both are off for reduced motion.
 
 ## Parallax
 

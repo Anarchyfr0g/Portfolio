@@ -7,8 +7,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const path = (p, f) => (!f ? '' : /^(https?:)?\/|^\//.test(f) ? f : p.folder + f); // full web addresses are used as they are
 const img = (x) => (typeof x === 'string' ? { file: x, caption: '' } : x);
 const byId = Object.fromEntries(projects.map((p) => [p.id, p]));
-const work = projects.filter((p) => p.section !== 'game');
-const games = projects.filter((p) => p.section === 'game');
+// All 3D work in one place: main pieces first, then game work (section "game").
+const work = [...projects.filter((p) => p.section !== 'game'), ...projects.filter((p) => p.section === 'game')];
 const drawings = (sketchbook && sketchbook.drawings) || [];
 // Splits a heading into words that slide up one after another when the page opens.
 const split = (text) => String(text ?? '').split(/\s+/).filter(Boolean).map((w, i) => `<span class="w"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ');
@@ -130,47 +130,25 @@ function home() {
     <div class="wrap">
       <div class="band-head" data-word="Work">
         <div><span class="label reveal">Portfolio</span><h2 class="reveal">Selected work</h2></div>
-        <p class="muted reveal">Every piece opens in a 3D viewer you can turn, zoom and switch to wireframe to check the topology.</p>
+        <p class="muted reveal">Every piece opens in a 3D viewer you can turn, zoom and switch to wireframe to check the topology. <a class="tlink" href="#work" style="min-height:0;padding:0">All 3D work ${CHEV}</a></p>
       </div>
       ${bento(featured)}
       ${rest.length ? `<div class="list">${rest.map((p) => `<a href="#${esc(p.id)}"><span class="num">${num(p)}</span><span class="t">${esc(p.title)}</span><span class="c">${esc(p.category)} · ${esc(p.year)}</span></a>`).join('')}</div>` : ''}
     </div>
   </section>
 
-  ${games.length ? `
-  <section class="band">
-    <div class="wrap">
-      <div class="band-head" data-word="Games">
-        <div><span class="label reveal">Roblox</span><h2 class="reveal">Game work</h2></div>
-        <p class="muted reveal">Art and worlds made for Roblox projects. <a class="tlink" href="#games" style="min-height:0;padding:0">All game work ${CHEV}</a></p>
-      </div>
-      ${bento(games.filter((p) => p.featured).slice(0, 3))}
-    </div>
-  </section>` : ''}`;
+`;
 }
 
-function gamesPage() {
+function workPage() {
   return `
   <section class="proj-head wrap">
-    <span class="label reveal">Roblox projects</span>
-    <h1 class="reveal" style="font-size:clamp(44px,7vw,96px);line-height:1;margin-top:16px">Game work</h1>
-    <p class="lede reveal" style="margin-top:22px">Models, maps and world pieces made for Roblox games, built to stay light enough for the engine and readable at play distance.</p>
+    <span class="label reveal">Portfolio</span>
+    <h1 class="reveal" style="font-size:clamp(44px,7vw,96px);line-height:1;margin-top:16px">3D work</h1>
+    <p class="lede reveal" style="margin-top:22px">Hard-surface pieces, environments and game art for Roblox. Every piece opens in a 3D viewer you can turn, zoom and switch to wireframe.</p>
   </section>
-  <section class="wrap" style="padding-top:clamp(40px,6vw,80px)">
-    <div class="games">
-      ${games.map((p) => `
-      <article class="game reveal">
-        <a class="game-img" href="#${esc(p.id)}"><img src="${esc(path(p, (p.renders && img(p.renders[0]).file) || p.cover))}" alt="${esc(p.title)}" loading="lazy" decoding="async" width="1920" height="1080" data-px-img></a>
-        <div>
-          <span class="label">${num(p)} · ${esc(p.category)}</span>
-          <h3>${esc(p.title)}</h3>
-          ${p.visits || p.role ? `<p class="game-facts">${[p.visits, p.role].filter(Boolean).map(esc).join(' · ')}</p>` : ''}
-          <p>${esc(p.description)}</p>
-          <ul class="chips" style="margin-bottom:24px">${(p.tools || []).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-          <div class="actions"><a class="btn" href="#${esc(p.id)}">View in 3D</a>${linkBtn(p)}</div>
-        </div>
-      </article>`).join('')}
-    </div>
+  <section class="wrap" style="padding-top:clamp(32px,5vw,64px)">
+    ${bento(work)}
   </section>`;
 }
 
@@ -218,14 +196,13 @@ function aboutPage() {
 }
 
 function projectPage(p) {
-  const list = p.section === 'game' ? games : work;
-  const next = list[(list.indexOf(p) + 1) % list.length];
+  const next = work[(work.indexOf(p) + 1) % work.length];
   const renders = (p.renders || []).map(img);
   const proc = (p.process || []).map(img);
   return `
   <article>
     <header class="proj-head wrap">
-      <a class="back" href="${p.section === 'game' ? '#games' : '#work'}"><span aria-hidden="true">←</span> ${p.section === 'game' ? 'All game work' : 'All work'}</a>
+      <a class="back" href="#work"><span aria-hidden="true">←</span> All 3D work</a>
       <div class="label">${num(p)} · ${esc(p.category)} · ${esc(p.year)}</div>
       <h1 class="split" aria-label="${esc(p.title)}"><span aria-hidden="true">${split(p.title)}</span></h1>
     </header>
@@ -573,7 +550,7 @@ function route() {
   if (!lb.hidden) closeLb();
   const id = decodeURIComponent(location.hash.slice(1));
   let page = 'home', html;
-  if (id === 'games') { page = 'games'; html = gamesPage(); }
+  if (id === 'work' || id === 'games') { page = 'work'; html = workPage(); } // #games is the old Game work page
   else if (id === 'about' || id === 'contact') { page = 'about'; html = aboutPage(); }
   else if (id === 'sketchbook' && drawings.length) { page = 'sketchbook'; html = sketchPage(); }
   else if (byId[id]) { page = 'project'; html = projectPage(byId[id]); }
@@ -581,9 +558,9 @@ function route() {
   app.innerHTML = html;
 
   const p = byId[id];
-  document.title = p ? `${p.title} · ${site.name}` : page === 'games' ? `Game work · ${site.name}` : page === 'about' ? `About · ${site.name}` : page === 'sketchbook' ? `Sketchbook · ${site.name}` : `${site.name} · 3D Artist`;
+  document.title = p ? `${p.title} · ${site.name}` : page === 'work' ? `3D work · ${site.name}` : page === 'about' ? `About · ${site.name}` : page === 'sketchbook' ? `Sketchbook · ${site.name}` : `${site.name} · 3D Artist`;
   document.querySelectorAll('[data-nav]').forEach((a) => {
-    const on = a.dataset.nav === (page === 'project' ? (p.section === 'game' ? 'games' : 'work') : page === 'home' && id === 'work' ? 'work' : page);
+    const on = a.dataset.nav === (page === 'project' ? 'work' : page);
     on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   });
 
@@ -595,8 +572,7 @@ function route() {
   const stage = app.querySelector('#stage');
   if (stage) { mountViewer(stage.querySelector('.viewer'), { stage, project: p }); wireFullscreen(stage); }
 
-  if (id === 'work') requestAnimationFrame(() => document.getElementById('selected')?.scrollIntoView());
-  else if (id === 'contact') requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView());
+  if (id === 'contact') requestAnimationFrame(() => document.getElementById('contact')?.scrollIntoView());
   else window.scrollTo({ top: 0, behavior: 'instant' });
 }
 /* ---------- page transitions ----------
@@ -619,14 +595,16 @@ const TIMING = { pixel: [520, 560], glitch: [360, 420], warp: [430, 560], level:
 const TIPS = ['Drag the model to turn it.', 'Try the View row to see each texture map.', 'Wireframe shows the topology.', 'Every piece here opens in 3D.'];
 function pageName(id) {
   if (byId[id]) return byId[id].title;
-  return { games: 'Game work', about: 'About', contact: 'About', sketchbook: 'Sketchbook' }[id] || 'Home';
+  return { work: '3D work', games: '3D work', about: 'About', contact: 'About', sketchbook: 'Sketchbook' }[id] || 'Home';
 }
 let moving = false, routedHash = location.hash;
 async function go() {
   const fx = root.dataset.fx;
-  // the Sketchbook always draws itself in, whatever the transition setting
-  const sketch = !calm && decodeURIComponent(location.hash.slice(1)) === 'sketchbook' && drawings.length > 0;
-  if (!sketch && (calm || !TIMING[fx])) {
+  // Two pages have their own entrance after the transition: the Sketchbook is drawn in pencil,
+  // and the Work page is built in a quick Blender-style viewport.
+  const to = decodeURIComponent(location.hash.slice(1));
+  const special = calm ? '' : to === 'sketchbook' && drawings.length ? 'pencil' : (to === 'work' || to === 'games') && work.length ? 'build' : '';
+  if (!special && (calm || !TIMING[fx])) {
     routedHash = location.hash;
     if (!calm && document.startViewTransition) return document.startViewTransition(route);
     route();
@@ -636,8 +614,8 @@ async function go() {
   if (moving) return; // the hash is read again when this move ends
   moving = true;
   app.classList.remove('fade-in');
-  if (sketch) {
-    await sketchIn();
+  if (special) {
+    await specialIn(special, fx);
     moving = false;
     if (location.hash !== routedHash) go();
     return;
@@ -664,27 +642,45 @@ async function go() {
   moving = false;
   if (location.hash !== routedHash) go();
 }
-// Sketchbook entrance: a sheet slides over the page below the menu, the new page is
-// sketched on it in pencil (js/draw.js), then the sheet fades away to show the real page.
-async function sketchIn() {
+// Sketchbook and Work entrances. With the Shutter transition the shutter closes first; then a sheet
+// below the menu shows the new page being made (pencil: js/draw.js, build: js/build.js),
+// and the sheet fades away to show the real page in the same place.
+async function specialIn(kind, fx) {
   const head = document.querySelector('.top');
-  veil.style.top = `${head ? Math.max(0, head.getBoundingClientRect().bottom) : 0}px`;
-  veil.className = 'veil pencil in';
-  await wait(280);
+  const top = () => `${head ? Math.max(0, head.getBoundingClientRect().bottom) : 0}px`;
+  const shutter = fx === 'shutter';
+  if (shutter) {
+    veil.className = 'veil shutter in';
+    app.classList.add('leave-shutter');
+    await wait(TIMING.shutter[0]);
+    app.classList.remove('leave-shutter');
+  } else {
+    veil.style.top = top();
+    veil.className = `veil ${kind} in`;
+    await wait(280);
+  }
   routedHash = location.hash;
   route();
+  // show the new page in its finished state at once, so the drawing matches it exactly
+  root.classList.add('instant');
+  app.querySelectorAll('.reveal').forEach((el) => { if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in'); });
+  if (shutter) {
+    veil.style.top = top();
+    veil.className = `veil ${kind} shutter open`; // the shutter opens onto the sheet
+  }
   let skip = false;
   const onSkip = () => { skip = true; };
   veil.addEventListener('click', onSkip);
   try {
-    const mod = await import('./draw.js');
-    await mod.drawIn(veil, () => skip);
-  } catch (e) { /* the page just shows */ }
+    const mod = await import(kind === 'pencil' ? './draw.js' : './build.js');
+    await (kind === 'pencil' ? mod.drawIn : mod.buildIn)(veil, () => skip);
+  } catch (e) { console.warn(kind, e); }
   veil.removeEventListener('click', onSkip);
-  veil.className = 'veil pencil out';
-  await wait(520);
+  veil.className = `veil ${kind} out`;
+  await wait(kind === 'pencil' ? 520 : 420);
   veil.className = 'veil';
   veil.style.top = '';
+  root.classList.remove('instant');
 }
 window.addEventListener('hashchange', go);
 
