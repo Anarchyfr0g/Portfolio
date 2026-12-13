@@ -657,6 +657,7 @@ async function specialIn(kind, fx) {
     app.classList.add('leave-shutter');
     await wait(TIMING.shutter[0]);
     app.classList.remove('leave-shutter');
+    veil.className = `veil ${kind} shutter shut`; // bars stay closed; the sheet is ready to draw on beneath them
   } else {
     veil.className = `veil ${kind} in`;
     await wait(280);
@@ -671,6 +672,8 @@ async function specialIn(kind, fx) {
   veil.addEventListener('click', onSkip);
   try {
     const job = await (await modP).prepare(veil, { wait: shutter ? 350 : undefined });
+    // let the browser paint the new page once behind the closed shutter, so that work doesn't land on the first frames
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     if (shutter) veil.className = `veil ${kind} shutter open`; // opens onto the first frame, already moving
     await job.play(() => skip);
   } catch (e) { console.warn(kind, e); }

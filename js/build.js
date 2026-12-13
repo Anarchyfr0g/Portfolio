@@ -82,7 +82,8 @@ export async function prepare(veil, opt = {}) {
   // the cards' pictures are used for Material Preview, so give the ones on screen a moment to load
   const pics = [...document.querySelectorAll('#app .bento .card img')].filter((im) => im.getBoundingClientRect().top < innerHeight);
   await Promise.race([
-    Promise.all(pics.map((im) => (im.complete && im.naturalWidth) ? null : new Promise((r) => { im.loading = 'eager'; im.addEventListener('load', r, { once: true }); im.addEventListener('error', r, { once: true }); }))),
+    // decode() unpacks the pictures off the main thread, so drawing them later costs nothing
+    Promise.all(pics.map((im) => { im.loading = 'eager'; return im.decode ? im.decode().catch(() => {}) : null; })),
     new Promise((r) => setTimeout(r, opt.wait ?? 500)),
   ]);
   const B = measure(top);
@@ -99,7 +100,12 @@ export async function prepare(veil, opt = {}) {
     [MAT - 60, 'Z', 'Material Preview'],
   ];
 
-  const grid = () => {
+  // Everything that doesn't change from frame to frame is drawn once here, behind the closed shutter:
+  // the grid, and each card's cover already cropped, tinted and rounded at its final size.
+  // Drawing big pictures through a filter on every frame is what made this entrance stutter.
+  const layer = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * dpr)); c.height = Math.max(1, Math.round(h * dpr)); const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, g]; };
+  const [gridC, gctx] = layer(W, H);
+  const gridArt = (ctx) => {
     ctx.fillStyle = '#2b2b2b';
     ctx.fillRect(0, 0, W, H);
     const cx = Math.round(W * 0.5) + 0.5, cy = Math.round(H * 0.55) + 0.5;
@@ -114,6 +120,17 @@ export async function prepare(veil, opt = {}) {
     ctx.strokeStyle = 'rgba(220,70,80,.55)'; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
     ctx.strokeStyle = 'rgba(130,190,60,.55)'; ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
   };
+  gridArt(gctx);
+  const grid = () => { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(gridC, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  for (const b of B) {
+    if (b.kind !== 'card' || !b.img || !b.img.naturalWidth) continue;
+    const [c, g] = layer(b.w, b.h);
+    rounded(g, 0, 0, b.w, b.h, b.r);
+    g.clip();
+    if ('filter' in g) g.filter = 'brightness(.8) saturate(.9)';
+    cover(g, b.img, { l: 0, t: 0, w: b.w, h: b.h });
+    b.art = c;
+  }
 
   const hud = (t) => {
     ctx.textBaseline = 'top';
@@ -162,14 +179,10 @@ export async function prepare(veil, opt = {}) {
       ctx.fillStyle = rgb(mix(SOLID, look, mat));
       rounded(ctx, x, y, w, h, b.r);
       ctx.fill();
-      if (b.kind === 'card' && mat > 0 && b.img) {
-        ctx.save();
-        rounded(ctx, x, y, w, h, b.r);
-        ctx.clip();
+      if (b.art && mat > 0) {
         ctx.globalAlpha = mat;
-        if ('filter' in ctx) ctx.filter = 'brightness(.8) saturate(.9)';
-        cover(ctx, b.img, { l: x, t: y, w, h });
-        ctx.restore();
+        ctx.drawImage(b.art, x, y, w, h);
+        ctx.globalAlpha = 1;
       }
       // outlines: orange on the one just added, a thin dark edge on the rest, gone in Material Preview
       if (mat < 1) {
@@ -182,6 +195,9 @@ export async function prepare(veil, opt = {}) {
       }
     }
     hud(t);
+    // the viewport lifts from the shutter's dark to Blender grey as the shutter opens, instead of a hard jump
+    const lift = 1 - seg(t, 0, 340);
+    if (lift > 0) { ctx.fillStyle = `rgba(13,13,16,${(0.6 * lift * lift).toFixed(3)})`; ctx.fillRect(0, 0, W, H); }
   };
 
   draw(0);

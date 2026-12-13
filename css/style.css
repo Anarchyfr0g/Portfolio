@@ -577,7 +577,9 @@ html[data-grain=paper]::after { opacity: .07; background-image: url("data:image/
 .veil.shutter.in .bars i { animation: shut-in .4s cubic-bezier(.7, 0, .2, 1) both; }
 .veil.shutter.out .bars i { animation: shut-out .45s cubic-bezier(.7, 0, .2, 1) both; }
 /* the shutter opening onto the Sketchbook's pencil sheet or the Work page's Blender viewport */
-.veil.open { visibility: visible; pointer-events: auto; }
+.veil.open, .veil.shut { visibility: visible; pointer-events: auto; }
+/* held closed while the next frame is made ready underneath */
+.veil.shutter.shut .bars i { transform: skewX(-14deg) translateX(0); }
 .veil.shutter.open .bars i { animation: shut-out .45s cubic-bezier(.7, 0, .2, 1) both; }
 .veil.shutter .bars i:nth-child(2) { animation-delay: .03s; } .veil.shutter .bars i:nth-child(3) { animation-delay: .06s; }
 .veil.shutter .bars i:nth-child(4) { animation-delay: .09s; } .veil.shutter .bars i:nth-child(5) { animation-delay: .12s; }
